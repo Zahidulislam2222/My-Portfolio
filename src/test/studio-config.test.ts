@@ -49,6 +49,14 @@ describe("engineering studio content contract", () => {
       expect(review.excerpt.length).toBeGreaterThan(15);
     }
     expect(studioConfig.reviewUrl).toBe(portfolioConfig.upworkProfileUrl);
+    // The direct-client review names neither the client nor the business (owner rule).
+    const direct = studioConfig.reviews.filter(review => !review.upwork);
+    expect(direct).toHaveLength(1);
+    expect(JSON.stringify(direct[0])).not.toMatch(/sonia|unified|uilawyers/i);
+    expect(direct[0].tags.length).toBeGreaterThan(0);
+    // The hero quote stays the flagged Upwork review wherever it sits in the list.
+    expect(studioConfig.reviews.filter(review => review.heroProof)).toHaveLength(1);
+    expect(studioConfig.reviews.find(review => review.heroProof)?.upwork).toBe(true);
     expect(studioConfig.navigation.some(item => item.href === "#testimonials")).toBe(true);
     for (const project of studioProjects.filter(item => item.featured)) {
       expect(studioConfig.projectHighlights[project.id].length).toBeGreaterThan(20);

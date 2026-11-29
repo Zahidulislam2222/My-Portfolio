@@ -816,8 +816,13 @@ function ClientReviews() {
               </div>
               <blockquote>{review.excerpt}</blockquote>
               <div className="studio-review-author">
-                <span>{config.labels.reviewAuthor}</span>
+                <span>{review.upwork ? config.labels.reviewAuthor : config.labels.reviewAuthorDirect}</span>
                 <h3>{review.role}</h3>
+                {review.tags?.length > 0 && (
+                  <ul className="studio-review-tags">
+                    {review.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                )}
               </div>
               <details>
                 <summary>

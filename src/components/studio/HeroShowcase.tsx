@@ -87,7 +87,8 @@ export default function HeroShowcase({
           </div>
           <a className="showcase-proof" href="#testimonials">
             <span className="studio-eyebrow">{config.labels.heroProof}</span>
-            <q>{config.reviews[2].excerpt}</q>
+            {/* The Upwork review flagged heroProof, chosen by flag so adding reviews never swaps it. */}
+            <q>{(config.reviews.find((review) => review.heroProof) ?? config.reviews[0]).excerpt}</q>
             <span>
               {config.labels.reviewMore}
               <ArrowRight size={14} />

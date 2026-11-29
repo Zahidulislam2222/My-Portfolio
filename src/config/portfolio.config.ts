@@ -1559,6 +1559,19 @@ export const portfolioConfig = {
 
   testimonials: [
     {
+      // Direct (non-Upwork) client. Combined from the client's own WhatsApp messages,
+      // Nov 4-24, 2026; owner rule: no client or business name.
+      name: "Direct client",
+      role: "Canadian immigration law firm",
+      company: "Direct client",
+      image: "",
+      content: "Thank you for fixing the booking form on our site. Now when you press a selection, it brings you straight to the next step. The full video walkthrough was very helpful. As we import everything from Clio Grow and fully transition to GHL, thank you for your patience and understanding. Much better, thank you.",
+      rating: 5,
+      date: "Nov 2026",
+      tags: ["Booking Automation", "GoHighLevel CRM", "Clio Integration", "Zapier Workflows", "Site Speed", "Clio Grow Migration"],
+      upwork: false,
+    },
+    {
       name: "Verified Upwork Client",
       role: "Freelance RAG Engineer (LLM Systems) — Evaluation & Optimization",
       company: "via Upwork",
@@ -1590,6 +1603,7 @@ export const portfolioConfig = {
       date: "Apr–May 2026",
       tags: ["Committed to Quality", "Clear Communicator", "Accountable for Outcomes", "Professional"],
       upwork: true,
+      heroProof: true,
     },
   ],
 
