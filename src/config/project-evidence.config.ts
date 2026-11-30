@@ -825,7 +825,7 @@ export const projectEvidence = z.record(evidenceSchema).parse({
   "personal-ai-agent": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My own always-on AI agent for MehZ Solution's daily work and client finding. Nod is n8n Labs' application; the deployment layer, failover test and public documentation are mine. A restore drill is still open."
+      "detail": "My own always-on AI agent for MehZ Solution's daily work and client finding. Nod is n8n Labs' application; the deployment layer, failover test, lead finder and public documentation are mine. A restore drill is still open."
     },
     "challenges": [
       {
@@ -839,13 +839,13 @@ export const projectEvidence = z.record(evidenceSchema).parse({
         "result": "Every service started and reported healthy, and the running code is provably the published upstream revision."
       },
       {
-        "problem": "Approved Slack posts appear under the owner's own name, so a wrong post from the agent would look like the owner's own.",
-        "fix": "Connected Slack with reads allowed on request and tested the agent's built-in approval before any send: the Telegram card shows the channel, account and exact text, with Post and Cancel buttons.",
-        "result": "Nothing reached Slack before approval; after Post exactly one send action ran and the message appeared once."
+        "problem": "A lead finder run delivered a salary of about $6 an hour as \"budget not stated\", and one-line client requests it had read were never saved.",
+        "fix": "Posts now carry their stated pay as data: a tested helper converts any currency and period to US dollars and checks it against the hourly floor (unit-tested), salaried roles count as jobs, and short requests are kept.",
+        "result": "The next run saved 16 posts instead of 2 and delivered 5 leads; 272 tests pass and a mutation check caught 187 of 187 broken versions."
       }
     ],
     "document": {
-      "label": "Technical overview · updated November 28 (PDF)",
+      "label": "Technical overview · updated December 1 (PDF)",
       "file": "personal-ai-agent-technical-overview.pdf"
     }
   }
