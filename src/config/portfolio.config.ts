@@ -41,7 +41,7 @@ export const portfolioConfig = {
      📊 STATISTICS (Animated Counters)
      ======================================== */
   stats: [
-    { label: "Selected Projects", value: 32, suffix: "" },
+    { label: "Selected Projects", value: 33, suffix: "" },
     { label: "VoiceBridge Backend Tests", value: 258, suffix: "" },
     { label: "Kindred Browser Passes", value: 55, suffix: "" },
     { label: "RegenAI Sample Products", value: 6, suffix: "" }
@@ -1238,6 +1238,35 @@ export const portfolioConfig = {
     },
     "githubUrl": "https://github.com/Zahidulislam2222/personal-ai-agent-ops",
     "pdfUrl": "/docs/personal-ai-agent-technical-overview.pdf"
+  },
+  {
+    "id": "client-call-recorder",
+    "title": "Client Call Recorder: One-Click Recording, Balanced Sound and Local Transcripts",
+    "category": [
+      "automation",
+      "ai-ml"
+    ],
+    "description": "A one-click Windows recorder for client calls in Google Meet and WhatsApp Desktop that checks every recording, puts both voices at the same loudness and writes a local Whisper transcript; the audio never leaves the PC.",
+    "fullDescription": "My own Windows tool for client calls: one click records the screen, my microphone and every speaker the call can play through on separate tracks, then checks the recording, adds a balanced sound track and writes a who-said-what transcript on the same computer. In the first real client call my voice was recorded 24 dB under the client's; the balanced track brings the two voices 0.3 dB apart.",
+    "thumbnail": "/studio/client-call-recorder-cover.webp",
+    "technologies": [
+      "OBS Studio / obs-websocket",
+      "Windows PowerShell 5.1",
+      "ffmpeg / local Whisper",
+      "Python / NumPy",
+      "GitHub Actions"
+    ],
+    "achievements": [
+      "Live Google Meet test passed December 1 · first real client call recorded December 2, 2026",
+      "Voices 24 dB apart → 0.3 dB apart in the balanced track of a real 48-minute call",
+      "Public repository with green CI · technical overview December 2, 2026"
+    ],
+    "featured": true,
+    "metrics": {
+      "delivery": "In use on my own PC · live WhatsApp re-test after the speaker fix still open"
+    },
+    "githubUrl": "https://github.com/Zahidulislam2222/client-call-recorder",
+    "pdfUrl": "/docs/client-call-recorder-technical-overview.pdf"
   }
 ],
 

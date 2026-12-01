@@ -432,6 +432,67 @@ COVERS["ftm-law-firm-booking-cover"] = page(
 )
 
 
+# 9. Client Call Recorder (own tool; numbers from the first real client call, no names) ----
+COVERS["client-call-recorder-cover"] = page(
+    "#ffb86b", "#7a4a1d40", "CLIENT CALL RECORDING", "Client Call<br>Recorder",
+    "One click records both sides of a client call. Both voices end up at the same loudness, checked automatically.",
+    ["Voices 24 dB apart → 0.3 dB apart", "Audio and video never leave the PC", "33 of 33 file checks pass"],
+    f"""
+<div class="win" style="left:0;top:20px;width:760px;height:262px">
+  <div class="bar"><b></b><b></b><b></b><span>CHECK.txt · real client call · 47:42</span></div>
+  <div class="pad rows mono">
+    <div><span>Your voice (microphone)</span><span class="pill warn">QUIET</span><em>speech level -40.5 dB</em></div>
+    <div><span>Client voice (computer)</span><span class="pill ok">PASS</span><em>speech level -16.8 dB</em></div>
+    <div><span>Screen video</span><span class="pill ok">PASS</span><em>not black</em></div>
+    <div><span>Balanced sound</span><span class="pill accent-pill">DONE</span><em>you +20.5 dB · client -3.2 dB</em></div>
+  </div>
+</div>
+<div class="win" style="left:0;top:312px;width:460px;height:276px">
+  <div class="bar"><span style="margin:0">Sound tracks in recording.mp4</span></div>
+  <div class="pad tracks">
+    <div class="on"><b>1</b>Both voices (balanced)<i>default</i></div>
+    <div><b>2</b>Original mix</div>
+    <div><b>3</b>Microphone (me)</div>
+    <div><b>4</b>Computer sound (client)</div>
+  </div>
+</div>
+<div class="win" style="left:490px;top:312px;width:270px;height:276px">
+  <div class="bar"><span style="margin:0">Speech level</span></div>
+  <div class="pad levels">
+    <div class="label">Before</div>
+    <div class="lv"><span>You</span><s style="width:28%"></s><em>-41</em></div>
+    <div class="lv"><span>Client</span><s style="width:86%"></s><em>-17</em></div>
+    <div class="label" style="margin-top:14px">Balanced track</div>
+    <div class="lv"><span>You</span><s class="a" style="width:72%"></s><em>-20.2</em></div>
+    <div class="lv"><span>Client</span><s class="a" style="width:73%"></s><em>-19.9</em></div>
+  </div>
+</div>
+{node(0, 628, "1", "Start · OBS hidden", True)}
+{node(230, 628, "2", "Each voice on its own track")}
+{node(0, 700, "3", "Check + balanced track", True)}
+{node(282, 700, "4", "Local Whisper transcript")}
+<div class="glowline" style="left:200px;top:653px;width:30px"></div>
+""",
+    """
+.rows{display:grid;gap:14px;font-size:15px}
+.rows div{display:grid;grid-template-columns:250px 86px 1fr;align-items:center;gap:14px;color:#dfe8e2}
+.rows .pill{justify-content:center}
+.rows em{font-style:normal;color:#a9b5ad}
+.tracks{display:grid;gap:8px;font-size:15.5px}
+.tracks div{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid #ffffff1a;border-radius:10px;color:#c3ccc6}
+.tracks b{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:#ffffff14;font-size:13px}
+.tracks .on{border-color:var(--accent);color:#eef3ef;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tracks .on b{background:var(--accent);color:#08100c}
+.tracks i{margin-left:auto;font-style:normal;font-size:12px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.levels{display:grid;gap:9px}
+.lv{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;font-size:13.5px;color:#a9b5ad}
+.lv s{display:block;height:10px;border-radius:6px;background:#ffffff2a;text-decoration:none}
+.lv s.a{background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 50%,transparent)}
+.lv em{font-style:normal;text-align:right;color:#dfe8e2;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+""",
+)
+
+
 def main(only=None):
     with sync_playwright() as p:
         browser = p.chromium.launch()

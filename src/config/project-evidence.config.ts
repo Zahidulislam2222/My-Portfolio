@@ -848,5 +848,32 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       "label": "Technical overview · updated December 1 (PDF)",
       "file": "personal-ai-agent-technical-overview.pdf"
     }
+  },
+  "client-call-recorder": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "My own tool for recording my client calls at MehZ Solution. OBS Studio, ffmpeg and Whisper are open-source tools; the recording control, checks, balanced sound track, tests and public documentation are mine. A live WhatsApp re-test after the speaker fix is still open."
+    },
+    "challenges": [
+      {
+        "problem": "In the first real client call the client heard me clearly, but in the recording my voice was 24 dB under the client's, and the automatic check still said PASS.",
+        "fix": "Call apps boost the microphone before sending it; OBS records the raw microphone. The check now measures each voice against its track's own background noise and marks a quiet side, and every recording gets a balanced first sound track with noise reduction and a limiter.",
+        "result": "The two voices play 0.3 dB apart in the same call, the check now says QUIET with the exact Windows setting to fix, and 33 of 33 file-level checks pass."
+      },
+      {
+        "problem": "A fix that rewrites the recording touches the only copy of a client call; a review of the first version found it could drop the client's track on an unexpected layout or lose the file on a part-failed replace.",
+        "fix": "Only two known track layouts are ever rewritten, the video and every copied sound track must hash identical to the original before replacing, and the replace keeps a backup that is put back on failure.",
+        "result": "Tested with a renamed track, a five-track file, a file locked by a video player and a failed copy; four older recordings got fixed copies with their originals checksum-matched. The restore after a part-failed replace is inspected, not tested."
+      },
+      {
+        "problem": "A WhatsApp Desktop test recorded a silent client side: WhatsApp plays calls straight to the physical speakers, not to the Windows default device the recorder listened to.",
+        "fix": "The recorder now records every active real speaker, skips pass-through sound enhancers that would record the same sound twice, and adds a speaker that turns on during the call.",
+        "result": "A tone sent straight to a speaker is captured 2.5 of 2.5 seconds, up from 0.0, and a deliberate doubling control still fails as designed."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 2, 2026 (PDF)",
+      "file": "client-call-recorder-technical-overview.pdf"
+    }
   }
 });

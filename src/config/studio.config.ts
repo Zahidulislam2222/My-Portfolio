@@ -682,6 +682,28 @@ export const studioProjects = z.array(projectSchema).parse([
     "image": "/studio/personal-ai-agent-cover.webp",
     "imageKind": "illustration",
     "imageAlt": "Illustration of the Personal AI Agent: the live failover test timeline from the ChatGPT cut to the DeepSeek answer, with browser, Telegram and approval-gated Slack channels"
+  },
+  {
+    "id": "client-call-recorder",
+    "name": "Client Call Recorder",
+    "category": "AI & Agents",
+    "domain": "CLIENT CALL RECORDING & NOTES",
+    "summary": "One click records both sides of a client call on the PC; in the first real client call my voice was 24 dB under the client, and the new balanced track brings the two voices 0.3 dB apart.",
+    "status": "In use since December 1 · live Meet test passed, first real client call December 2, green CI",
+    "detail": "My own Windows tool for recording client calls in Google Meet and WhatsApp Desktop. Start opens OBS Studio hidden with its own profile and records the full screen at 1080p with hardware encoding, my microphone and every active speaker on separate sound tracks; Stop ends the recording through OBS's password-protected local control channel, gives OBS back exactly as I left it, files the call in a dated folder and starts processing on the same computer. Every call gets a PASS / QUIET / FAIL check for each voice and the picture, a sound track named \"Both voices (balanced)\" that video players use by default, a who-said-what transcript from a local Whisper model, and a ready-to-paste summary request; audio and video never leave the PC. A 21-minute live Google Meet test passed all three checks with 19,219 of 19,223 frames written. The first real client call (47 minutes 42 seconds) showed my voice 24 dB under the client's: call apps boost the microphone before sending it, while OBS records the raw microphone, and the old check had passed it. The same night the check started measuring loudness against each track's own background noise and marking a quiet side, and the balanced track brought the two voices to -20.2 and -19.9 dB. The recording file is only replaced after the video and the three original sound tracks hash identical to the original (SHA-256); an unusual track layout is never rewritten, and four older recordings received fixed copies with their originals checksum-matched. A WhatsApp Desktop test first recorded a silent client side because WhatsApp plays straight to the physical speakers; the recorder now records every active speaker, skips pass-through sound enhancers and adds a speaker that turns on mid-call within about 4 seconds, and a routing test captures 2.5 of 2.5 seconds of a tone sent straight to a speaker. Tests: 12 analyzer unit tests in CI, 33 of 33 file-level checks, 12 scene checks and the OBS end-to-end, edge-case and routing tests on the PC; eight independent review rounds found and closed a crash in the real Stop button and two ways the balancing step could have lost a recording. Not tested yet: a live WhatsApp Desktop call after the speaker fix, the restore after a part-failed Windows file replace (inspected only, it cannot be forced on demand), real presses of the keyboard shortcuts, and computers with more than one monitor.",
+    "stack": [
+      "OBS Studio / obs-websocket",
+      "Windows PowerShell 5.1",
+      "ffmpeg / local Whisper",
+      "Python / NumPy",
+      "GitHub Actions"
+    ],
+    "visual": "pipeline",
+    "featured": true,
+    "evidence": "Google Doc technical overview December 2, 2026; open gates stated above",
+    "image": "/studio/client-call-recorder-cover.webp",
+    "imageKind": "illustration",
+    "imageAlt": "Illustration of the Client Call Recorder: the check file of a real client call with a quiet microphone balanced, the four sound tracks of the recording, the speech levels before and after, and the four steps from Start to a local transcript"
   }
 ]);
 
@@ -777,6 +799,7 @@ export const studioConfig = {
   reviewUrl: portfolioConfig.upworkProfileUrl,
   commitments: portfolioConfig.ethicalCommitment.items,
   projectHighlights: {
+    "client-call-recorder": "One-click client call recorder with automatic checks, a balanced sound track (voices 24 dB apart to 0.3 dB in a real call) and local Whisper transcripts.",
     "personal-ai-agent": "Always-on agent on a ChatGPT plan with automatic DeepSeek backup (answered about 8 s after a live mid-task cut) and a lead finder sending client leads every 6 hours.",
     "groza-accessibility": "Paid WCAG 2.1 AA remediation: 100+ errors and 200+ contrast failures fixed with a PHP snippet and no theme edits.",
     "project-video-studio": "Script-to-video engine with layered composition, local human matting, checked captions/audio and safe shot reuse.",
@@ -816,7 +839,7 @@ export const studioConfig = {
   } as Record<string, string>,
   // Pinned to the front of the Work grid in this order; the rest keep their list order.
   spotlight: {
-    order: ["mehz-solution", "zahidul-portfolio", "ftm-law-firm-booking", "ftm-sms-followup", "personal-ai-agent", "yuktha-wellness", "voicebridge", "jwalker-knowledge-assistant", "mediconnect-v3", "ftm-social-media", "fleetwright", "ftm-seo-automation", "agentic-environment", "wordpress-incident-response", "project-video-studio", "groza-accessibility", "regenai-shopify", "playwright-cline-integration", "vericommerce-ai"] as readonly string[],
+    order: ["mehz-solution", "zahidul-portfolio", "ftm-law-firm-booking", "ftm-sms-followup", "personal-ai-agent", "yuktha-wellness", "voicebridge", "jwalker-knowledge-assistant", "mediconnect-v3", "client-call-recorder", "ftm-social-media", "fleetwright", "ftm-seo-automation", "agentic-environment", "wordpress-incident-response", "project-video-studio", "groza-accessibility", "regenai-shopify", "playwright-cline-integration", "vericommerce-ai"] as readonly string[],
     glow: ["mehz-solution", "zahidul-portfolio", "ftm-law-firm-booking", "ftm-sms-followup", "mediconnect-v3", "yuktha-wellness"] as readonly string[],
   },
   identity: portfolioConfig.personal,

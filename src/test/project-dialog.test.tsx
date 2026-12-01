@@ -53,7 +53,12 @@ describe("project dialog", () => {
   it("alternates one independent build and one client project after the first four until client work runs out", () => {
     render(<EngineeringStudio />);
     const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
-    const names = cards.map((card) => card.querySelector("h3")?.textContent);
+    // Owner-placed exceptions (December 2, 2026: Client Call Recorder at #10 by owner decision);
+    // every other card keeps the alternation.
+    const ownerPlaced = new Map([["Client Call Recorder", 10]]);
+    const allNames = cards.map((card) => card.querySelector("h3")?.textContent);
+    for (const [name, position] of ownerPlaced) expect(allNames.indexOf(name) + 1, name).toBe(position);
+    const names = allNames.filter((name) => !ownerPlaced.has(name ?? ""));
     const type = (name: string | null | undefined) =>
       projectEvidence[studioProjects.find((project) => project.name === name)!.id].engagement.type;
     const rest = names.slice(4).map(type);
