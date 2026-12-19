@@ -93,17 +93,17 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       },
       {
         "problem": "Clio Grow held 1,718 lead matters and their retainers in a separate pipeline that was not kept up to date, and Grow was being switched off.",
-        "fix": "Copied every matter, note and file onto the matching CRM contact, re-uploaded shared contacts with every person's files, and created cards from Grow's own document status, never in the stage that fires the Google Ads Zap.",
-        "result": "1,718 matters copied with 0 errors on Grow's last day; 38 retainers to resend and 44 open matters became pipeline cards."
+        "fix": "Copied every matter, note and file onto the matching CRM contact, and created cards from Grow's own document status, never in the stage that fires the Google Ads Zap.",
+        "result": "1,717 of 1,718 matters copied with 0 errors (the last one was empty); 38 retainers to resend and 44 open matters became pipeline cards."
       },
       {
-        "problem": "No online flow took a consultation payment and then created the appointment, and the bookings that were saved went to a retired pipeline nobody watched.",
-        "fix": "Built a pay-first booking on Clio Payments: only a confirmed payment creates the appointment, the Meet link and the cards in the firm's own intake pipeline, and every step checks for an existing result before creating one.",
-        "result": "Real paid test bookings ran end to end on the live system (first on November 7; the full test on November 15 also sent both Google Ads conversions); seven lawyers are bookable and \"No preference\" kept the firm's order in 620 of 620 checks."
+        "problem": "No online flow took a consultation payment and then created the appointment, and staff opened every Clio matter by hand.",
+        "fix": "Built a pay-first booking on Clio Payments: only a confirmed payment creates the appointment, the Meet link, the cards and the Clio matter, and every step checks for an existing result before creating one.",
+        "result": "A real paid booking passed every step on the live system, matters now open in about five minutes, and a live check of 620 times found none out of the firm's lawyer order."
       }
     ],
     "document": {
-      "label": "Technical overview · updated November 25 (PDF)",
+      "label": "Technical overview · updated December 20 (PDF)",
       "file": "ftm-law-firm-booking-technical-overview.pdf"
     }
   },
@@ -124,13 +124,13 @@ export const projectEvidence = z.record(evidenceSchema).parse({
         "result": "Calendar availability worked on the next call. Publishing the OAuth app and a pre-call token readiness check remain open."
       },
       {
-        "problem": "Owner downloads can expose another tenant's records or resurrect redacted transcript text.",
-        "fix": "Enforced owner sessions, CSRF, tenant isolation, projected schemas, count/byte limits and durable redaction tombstones.",
-        "result": "Two live owner exports produced two durable audits without changing business records; nonempty, redacted and foreign-tenant cases were verified locally."
+        "problem": "An independent review found two holes in the new help assistant before release: concurrent requests could overshoot the spending cap, and one client could use up the public quota.",
+        "fix": "Fixed both and added tests for each before the release went out.",
+        "result": "Live since December 10. The three model-assisted test answers cost USD 0.0122 in total, inside a USD 10 monthly cap."
       }
     ],
     "document": {
-      "label": "Technical overview · updated October 25 (PDF)",
+      "label": "Technical overview · updated December 10 (PDF)",
       "file": "voicebridge-technical-overview.pdf"
     }
   },
@@ -372,9 +372,9 @@ export const projectEvidence = z.record(evidenceSchema).parse({
     },
     "challenges": [
       {
-        "problem": "Visual comparison across full-HD, 1440px, 390px and 320px widths showed a theme-added mobile header inset and an overflowing disclosure.",
-        "fix": "Corrected both in the native layouts and repeated the comparisons.",
-        "result": "Consistent layout from desktop to small phones, with the owner still approving the final design."
+        "problem": "An AI answer on a health site can give unsafe advice or miss an emergency.",
+        "fix": "Eight ordered server checks run around every AI answer, answers are plain text from the site's own pages, and the emergency line is always visible.",
+        "result": "12 of 12 medical refusals and 8 of 8 injection attempts were handled on a fresh set. One emergency in eight was not recognised as one, but it was stopped before any AI call."
       },
       {
         "problem": "Imported layouts and cached pages can fall out of step, leaving old markup pointing at new styles.",
@@ -382,13 +382,13 @@ export const projectEvidence = z.record(evidenceSchema).parse({
         "result": "The September release preserved 63 original public routes and passed 13 browser scenarios."
       },
       {
-        "problem": "One old integration script failed blind discovery because it assumed its original Docker runtime.",
-        "fix": "Preserved the file and recorded the exception instead of counting it as a pass.",
-        "result": "The later documentation records 316 passing offline checks, one failing AskMe test and two unrun runtime-dependent suites; no fresh October application run is claimed."
+        "problem": "Every page sent the same security header twice, and a raw Elementor script was blocked by the site's own security policy on every page.",
+        "fix": "Made the web-server edge the only source of the header and fixed the script.",
+        "result": "After the December 4 release the header is sent once, and 13 of 13 browser checks passed with no JavaScript errors."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
+      "label": "Technical overview · updated December 4 (PDF)",
       "file": "healthcode-analysis-technical-overview.pdf"
     }
   },
@@ -653,29 +653,34 @@ export const projectEvidence = z.record(evidenceSchema).parse({
   "vericommerce-ai": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My commerce evidence platform. The deployed core handles catalog evidence and approved JSON exports; Shopify publishing and model training remain roadmap work."
+      "detail": "My commerce evidence platform. The live release handles catalog evidence, cited answers, approved drafts and guarded publishing to one development store, currently paused. It is not a customer deployment."
     },
     "challenges": [
       {
-        "problem": "Catalog changes can leave an answer or approved draft pointing to obsolete evidence.",
-        "fix": "Preserved immutable source revisions and checked draft approval against current source identities.",
-        "result": "The deployed evidence workflow retains cited quotations and provenance; recorded browser journeys cover changed-source rejection."
+        "problem": "A relevant quotation could cover only part of a question and still look like a full answer.",
+        "fix": "The assistant now quotes only when every part of the question is supported. The outside model may only pick passages, and code validates its reply.",
+        "result": "40 of 40 with no critical answer on a fresh, agent-written question set over a generated three-product catalog, including five of five two-part questions where only one part was documented."
       },
       {
-        "problem": "A successful deployment does not prove stored evidence survives restoration or a release rollback.",
-        "fix": "Rehearsed populated database restoration and actual runtime rollback followed by forward recovery.",
-        "result": "Recorded restoration matched table payload counts/hashes; the approved draft retained its exact content hash and final deployment matched 84 artifacts."
+        "problem": "A retried or uncertain write to a store can publish twice, or report a success that never happened.",
+        "fix": "The worker reads the live text first, writes once per attempt and reads back before reporting success. Undo restores the old text only if the store still shows what was published.",
+        "result": "On a real Shopify development store a description was published and read back, a second publish was refused while the kill switch was on, and the change was reversed to the exact original text."
+      },
+      {
+        "problem": "With many idle workspaces, the worker could take up to 39.9 seconds to pick up a job.",
+        "fix": "It now asks the database only for workspaces that have queued work.",
+        "result": "Pickup measured at 0.2 seconds from 100 to 1,000 workspaces on the build machine."
       }
     ],
     "document": {
-      "label": "Technical overview · updated October 18 (PDF)",
+      "label": "Technical overview · updated December 12 (PDF)",
       "file": "vericommerce-ai-technical-overview.pdf"
     }
   },
   "praxisforge-ai": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My self-hosted Hermes-powered operations platform. A configured owner reviews exact artifacts; internal receipts do not imply external email or CRM delivery."
+      "detail": "My self-hosted, Hermes-powered operations platform. A person approves the exact action, and external delivery reaches only accounts and recipients I control."
     },
     "challenges": [
       {
@@ -685,44 +690,44 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       },
       {
         "problem": "Approval can be replayed or applied after the artifact, actor or source changes.",
-        "fix": "Bound approval to the exact actor, workspace, task, operation, content, source hashes and expiry; committed business records atomically.",
-        "result": "Altered approval and replay were rejected in the actual UI flow; approved commitments and an internal receipt were recorded together."
+        "fix": "Bound every approval to a SHA-256 digest of the exact action, with a database-owned state machine and a separate executor that never resends.",
+        "result": "Altered approval and replay were rejected in the October live run, and the December adversarial suite passed 90 of 90 runs."
       },
       {
         "problem": "An encrypted backup file alone does not prove recovery is possible.",
-        "fix": "Authenticated an off-host encrypted export and restored it into a fresh isolated database.",
-        "result": "Schema and 11 business tables with 26 rows matched the tested snapshot. Full host replacement and scheduled RPO/RTO remain unproven."
+        "fix": "Restored it into a clean database and started the application on the restored copy. Deletion records are applied again after a restore.",
+        "result": "35 tables were verified in seconds and the application started in about a minute. Scheduled backups and a clean-host drill are still open."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 16 (PDF)",
+      "label": "Technical overview · updated December 7 (PDF)",
       "file": "praxisforge-ai-technical-overview.pdf"
     }
   },
   "synqharbor-ai": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My collaboration product. The deployed release is a multipage website and browser-local workspace; authentication, persistence and agent execution remain planned."
+      "detail": "My collaboration product. The live release has accounts, saved work, bounded AI drafting and coding, and GitHub pull-request delivery. Accounts are enrolled by the operator."
     },
     "challenges": [
       {
-        "problem": "A revision can leave an older approval appearing valid.",
-        "fix": "Made the interface distinguish client content approval from developer release approval and clear stale authorization on revision.",
-        "result": "Recorded browser checks exercised revision and approval interactions; server-authoritative approval is future work."
+        "problem": "A revision can leave an older approval looking valid.",
+        "fix": "Each approval is bound to one exact version and content hash on the server, any change to the task makes earlier approvals stale, and the client and developer approvals must come from different accounts.",
+        "result": "Automated tests cover stale approvals, concurrent updates and revoked access."
       },
       {
-        "problem": "A visually polished static site can hide content before its animation engine runs.",
-        "fix": "Kept initial server-rendered content visible and made entrance motion optional.",
-        "result": "Recorded full-page inspection and reduced-motion checks passed after correction."
+        "problem": "A worker that wakes up late can publish a result after another worker has taken over.",
+        "fix": "Runs are claimed with leases and fencing tokens, so a stale worker is refused. After an uncertain GitHub write the system inspects the destination before trying again.",
+        "result": "Work survives restarts, and tests cover interrupted work and duplicate events."
       },
       {
-        "problem": "Matching deployed bytes does not prove the browser can run them under production security headers.",
-        "fix": "Validated UTF-8 script hashes and exercised the deployed browser flow after correcting an encoding mismatch.",
-        "result": "The recorded final release returned all 25 routes without JavaScript or CSP errors in the tested flows."
+        "problem": "Restoring a backup can bring back a source its owner had permanently erased.",
+        "fix": "Erasure also removes the copies kept in run records, and erasures are applied again after any restore.",
+        "result": "Nightly encrypted backups, an off-server copy and restore drills are in place, and tests cover an erasure during a run."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 16 (PDF)",
+      "label": "Technical overview · updated December 10 (PDF)",
       "file": "synqharbor-ai-technical-overview.pdf"
     }
   },
@@ -874,6 +879,61 @@ export const projectEvidence = z.record(evidenceSchema).parse({
     "document": {
       "label": "Technical overview · December 2, 2026 (PDF)",
       "file": "client-call-recorder-technical-overview.pdf"
+    }
+  },
+  "local-business-directory": {
+    "engagement": {
+      "type": "Client project",
+      "client": "Name withheld",
+      "detail": "Built for a marketing company in the United States, on their own server and with their own rules and prices. The client and their brand are not named."
+    },
+    "challenges": [
+      {
+        "problem": "With 20,000 businesses loaded, one change took 18.8 seconds to appear, and saving waited for it.",
+        "fix": "The directory is now built in one pass, rebuilds share one background run, and the lists for each category, state and city are prepared in advance.",
+        "result": "A change shows in 1.0 to 1.5 seconds, and mixed public pages went from 277 to 2,357 a second on the same PC."
+      },
+      {
+        "problem": "Package changes passed every simulated payment test, but the real payment service refused them.",
+        "fix": "Corrected the flow and moved the payment suite onto Stripe's own test environment. Each membership is locked while it changes.",
+        "result": "All ten payment scenarios pass, including refunds, disputes and failed renewals, and a second upgrade at the same moment is refused."
+      },
+      {
+        "problem": "Over a thousand tests passed, yet using the live site as a real person still found small faults.",
+        "fix": "Walked complete journeys for four roles on the live site, with two real inboxes and the CRM open to confirm each result.",
+        "result": "Every fault found was fixed, released and checked again on the live site on December 19."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · updated December 20 (PDF)",
+      "file": "local-business-directory-technical-overview.pdf"
+    }
+  },
+  "plumbing-website-previews": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "My own build for MehZ Solution, my agency. The pages are previews, not the official websites of any business, and no business is named here."
+    },
+    "challenges": [
+      {
+        "problem": "The first version's template promised things no listing supports, such as a 90-day warranty and same-day service.",
+        "fix": "Rewrote all copy to listing facts and neutral advice, with a banned-claims check on the copy, the built pages and the text a visitor sees.",
+        "result": "A planted \"guarantee\" makes the tests fail, and every business was rechecked against its listing on December 4."
+      },
+      {
+        "problem": "The full list of businesses could be read from any page's code.",
+        "fix": "Each page now carries only its own business, and a test fails if shared code contains a business identifier.",
+        "result": "Verified on the live site after the December 4 release."
+      },
+      {
+        "problem": "Phones downloaded 528 KB, including stock images, outside fonts and an always-on map.",
+        "fix": "Hosted the fonts on the site, removed the stock images, and load the map only when a visitor asks for it.",
+        "result": "218 KB on a first visit, the largest content after 2.3 seconds instead of 3.8 in lab tests, and no third-party requests on load."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 4 (PDF)",
+      "file": "plumbing-website-previews-technical-overview.pdf"
     }
   }
 });

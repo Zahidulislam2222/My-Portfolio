@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { render as renderPage } from "@/entry-server";
 import { heroShowcase } from "@/config/hero.config";
-import { studioProjects } from "@/config/studio.config";
+import { orderedProjects, studioProjects } from "@/config/studio.config";
 import { homeMeta, prerenderPages, projectMeta, seo } from "@/config/seo.config";
 
 const publicFile = (url: string) => path.join(process.cwd(), "public", url.replace(/^\//, ""));
@@ -38,7 +38,7 @@ describe("crawlable pages", () => {
     expect(pages.map((page) => page.path)).toEqual([
       "/",
       seo.work.path,
-      ...studioProjects.map((project) => `/work/${project.id}`),
+      ...orderedProjects.map((project) => `/work/${project.id}`),
       seo.notFound.path,
     ]);
     const indexable = pages.filter((page) => !page.noindex);

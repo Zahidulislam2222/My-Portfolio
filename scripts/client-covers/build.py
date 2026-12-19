@@ -379,12 +379,12 @@ COVERS["playwright-cline-integration"] = page(
 
 
 # 8. FTM law firm speed + paid booking ----------------------------------------
-# Numbers from the 14 November technical overview: Fees page 66 -> 97 mobile,
-# home 4.26 MB -> 0.67 MB, 90+ mobile pages 4 -> 10 of 12. The firm stays unnamed.
+# Numbers from the 20 December technical overview: 192 of 196 pages at 90+ on mobile,
+# Fees page 66 -> 97, booking page 86 -> 98, Clio matter in ~5 min. The firm stays unnamed.
 COVERS["ftm-law-firm-booking-cover"] = page(
     "#8fc8ff", "#1d4d7a40", "LEGAL INTAKE & SPEED", "Law Firm<br>Speed &amp; Booking",
     "A faster WordPress site, and a booking that only exists once the payment clears.",
-    ["Mobile 90+ pages: 4 → 10 of 12", "Home page 4.26 MB → 0.67 MB", "Won card opens the Clio matter"],
+    ["192 of 196 pages score 90+ on mobile", "Fees page 66 → 97 on mobile", "Clio matter in about 5 minutes"],
     f"""
 <div class="win" style="left:0;top:20px;width:400px;height:470px">
   <div class="bar"><b></b><b></b><b></b><span>Law firm website · consultation</span></div>
@@ -403,7 +403,7 @@ COVERS["ftm-law-firm-booking-cover"] = page(
     <div><span>Fees page</span><b><s>66</s> → <em>97</em></b></div>
     <div><span>Contact</span><b><s>81</s> → <em>97</em></b></div>
     <div><span>Blog post</span><b><s>80</s> → <em>98</em></b></div>
-    <div><span>Home weight</span><b><s>4.26</s> → <em>0.67 MB</em></b></div>
+    <div><span>Booking page</span><b><s>86</s> → <em>98</em></b></div>
   </div>
 </div>
 <div class="win" style="left:440px;top:350px;width:320px;height:140px">
@@ -412,7 +412,7 @@ COVERS["ftm-law-firm-booking-cover"] = page(
 </div>
 {node(0, 530, "1", "Appointment + Meet link", True)}
 {node(0, 600, "2", "CRM card · lawyer as owner")}
-{node(0, 670, "3", "Won → matter in Clio", True)}
+{node(0, 670, "3", "Matter opened in Clio", True)}
 {node(400, 600, "4", "Retainer signed online → filed")}
 <div class="connector" style="left:24px;top:490px;height:40px"></div>
 <div class="glowline" style="left:250px;top:625px;width:150px"></div>
@@ -493,9 +493,121 @@ COVERS["client-call-recorder-cover"] = page(
 )
 
 
+# 10. Local Business Directory (client and brand unnamed; numbers from the 20 December overview) ----
+COVERS["local-business-directory-cover"] = page(
+    "#7fd4e8", "#1a5a6e40", "DIRECTORY PLATFORM", "Local Business<br>Directory",
+    "Public search, owner dashboards, yearly packages and a staff office, working as one system.",
+    ["2,331 automated checks pass", "One request, 5 jobs, 11.5 seconds", "277 → 2,357 pages a second in tests"],
+    f"""
+<div class="win" style="left:0;top:10px;width:470px;height:430px">
+  <div class="bar"><b></b><b></b><b></b><span>Directory · public search</span></div>
+  <div class="pad">
+    <div class="search"><span>mechanic</span><em>Search</em></div>
+    <div class="label" style="margin-top:18px">Automotive · sorted by package</div>
+    <div class="biz top"><i>A</i><div><b>Sample Auto Care</b><small>Open now · 4.8 · 31 reviews</small></div><span class="pill accent-pill">Featured</span></div>
+    <div class="biz"><i>B</i><div><b>Sample Brake Shop</b><small>Opens 8:00 AM · 4.6 · 18 reviews</small></div><span class="pill muted">Verified</span></div>
+    <div class="biz"><i>C</i><div><b>Sample Tire Center</b><small>No reviews yet</small></div><span class="pill muted">Unclaimed</span></div>
+  </div>
+</div>
+<div class="win" style="left:500px;top:10px;width:260px;height:430px">
+  <div class="bar"><span style="margin:0">Owner dashboard</span></div>
+  <div class="pad">
+    <div class="label">Package</div><div class="big">Growth <small>yearly</small></div>
+    <div class="label" style="margin-top:20px">Price requests</div>
+    <div class="lead"><span>New</span><em>4</em></div>
+    <div class="lead"><span>Contacted</span><em>3</em></div>
+    <div class="lead"><span>Won</span><em>2</em></div>
+    <div class="cta">Edit listing</div>
+  </div>
+</div>
+<div class="win" style="left:0;top:470px;width:760px;height:282px">
+  <div class="bar"><span style="margin:0">One price request · saved first, then delivered</span><span style="margin-left:auto" class="pill ok">● All 5 jobs done</span></div>
+  <div class="pad jobs">
+    <div><span>Email to the business owner</span><u><s style="width:61%"></s></u><em>about 7 s</em></div>
+    <div><span>Follow-up started in the CRM</span><u><s style="width:70%"></s></u><em>about 8 s</em></div>
+    <div><span>Confirmation to the customer</span><u><s style="width:78%"></s></u><em>about 9 s</em></div>
+    <div><span>Copy to the office</span><u><s style="width:78%"></s></u><em>about 9 s</em></div>
+    <div><span>Contact card in the CRM</span><u><s style="width:100%"></s></u><em>11.5 s</em></div>
+  </div>
+</div>
+""",
+    """
+.search{display:flex;justify-content:space-between;align-items:center;height:48px;border:1px solid #ffffff1f;border-radius:11px;background:#0b100e;padding:0 6px 0 16px;font-size:16px;color:#dfe8e2}
+.search em{font-style:normal;background:var(--accent);color:#08100c;font-weight:600;font-size:14.5px;padding:9px 16px;border-radius:8px}
+.biz{display:flex;align-items:center;gap:13px;margin-top:12px;padding:13px;border:1px solid #ffffff14;border-radius:12px;background:#0f1513}
+.biz.top{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--accent) 18%,transparent)}
+.biz i{font-style:normal;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,#141a18);color:var(--accent);font-weight:700}
+.biz div{flex:1}.biz b{display:block;font-size:15.5px;font-weight:600}.biz small{display:block;margin-top:3px;font-size:12.5px;color:#8f9c94}
+.big{font-size:27px;font-weight:600;margin-top:6px}.big small{font-size:14px;color:#8f9c94;font-weight:400}
+.lead{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 13px;border:1px solid #ffffff14;border-radius:10px;font-size:14.5px;color:#c3ccc6}
+.lead em{font-style:normal;color:var(--accent);font-weight:600}
+.cta{margin-top:22px;height:44px;border-radius:10px;background:var(--accent);color:#08100c;font-weight:600;display:grid;place-items:center;font-size:15px}
+.jobs{display:grid;gap:17px;font-size:15px;color:#dfe8e2}
+.jobs div{display:grid;grid-template-columns:215px 1fr 78px;align-items:center;gap:16px}
+.jobs u{text-decoration:none}.jobs em{font-style:normal;color:#a9b5ad;text-align:right}
+.jobs s{display:block;height:11px;border-radius:6px;text-decoration:none;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 35%,#101614),var(--accent))}
+""",
+)
+
+
+# 11. Plumbing Website Previews (own build; sample business, numbers from the 4 December overview) ----
+COVERS["plumbing-website-previews-cover"] = page(
+    "#5cc8ff", "#17507a40", "LOCAL BUSINESS WEBSITES", "Plumbing<br>Website Previews",
+    "Each page is built only from the facts on a business's public listing. No invented promises.",
+    ["0 outside requests on load", "528 KB → 218 KB first visit", "Automated WCAG 2.2 AA checks pass"],
+    f"""
+<div class="phone" style="left:0;top:0">
+  <div class="notch"></div>
+  <div class="prev">Preview · not the official website</div>
+  <div class="hero"><div class="drop"></div><b>Sample Plumbing</b><small>★ 4.5 · 12 reviews on Google</small><small>Open today, 8:00 AM to 5:00 PM</small></div>
+  <div class="cta">Call now</div>
+  <div class="label" style="margin-top:22px">Write my message</div>
+  <div class="opt on">Leaking pipe</div><div class="opt">Blocked drain</div><div class="opt">Something else</div>
+  <div class="map">Show the map<small>loads only when you ask</small></div>
+</div>
+<div class="win" style="left:380px;top:20px;width:380px;height:300px">
+  <div class="bar"><b></b><b></b><b></b><span>Facts-only check</span></div>
+  <div class="pad chk">
+    <div><span>Name, phone, hours, rating</span><span class="pill ok">✓ From listing</span></div>
+    <div><span>"Same-day service"</span><span class="pill bad">✕ Refused</span></div>
+    <div><span>"90-day warranty"</span><span class="pill bad">✕ Refused</span></div>
+    <div><span>Stock photos as their work</span><span class="pill bad">✕ Refused</span></div>
+  </div>
+</div>
+<div class="win" style="left:380px;top:350px;width:380px;height:210px">
+  <div class="bar"><span style="margin:0">First visit on a slow phone</span></div>
+  <div class="pad chk">
+    <div><span>Downloaded</span><b><s>528</s> → <em>218 KB</em></b></div>
+    <div><span>Main content shown</span><b><s>3.8</s> → <em>2.3 s</em></b></div>
+    <div><span>Outside requests</span><b><em>0</em></b></div>
+  </div>
+</div>
+{node(380, 596, "1", "Public listing", True)}
+{node(566, 596, "2", "Facts checked")}
+{node(380, 668, "3", "One page per business", True)}
+""",
+    """
+.phone{position:absolute;width:340px;height:720px;border-radius:46px;background:#0c1210;border:10px solid #1b2320;box-shadow:0 0 0 1px #ffffff1c,0 0 60px #5cc8ff33,0 50px 100px #000d;padding:48px 20px 18px}
+.notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:24px;border-radius:14px;background:#000}
+.prev{font-size:12.5px;text-align:center;color:#f6d28b;border:1px solid #7a6331;background:#2a2212;border-radius:8px;padding:7px}
+.hero{margin-top:14px;padding:20px 18px;border-radius:16px;background:linear-gradient(160deg,#123a57,#0c1c2a);border:1px solid #ffffff14}
+.hero b{display:block;font-size:25px;letter-spacing:-.02em;margin-top:12px}.hero small{display:block;font-size:13.5px;color:#b9cbd8;margin-top:7px}
+.drop{width:30px;height:30px;background:var(--accent);border-radius:50% 50% 50% 4px;transform:rotate(135deg)}
+.cta{margin-top:14px;height:48px;border-radius:12px;background:var(--accent);color:#06121a;font-weight:700;display:grid;place-items:center;font-size:16px}
+.opt{margin-top:9px;padding:11px 14px;border-radius:10px;border:1px solid #ffffff1a;font-size:14.5px;color:#c3ccc6}
+.opt.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.map{margin-top:16px;padding:15px;border-radius:12px;border:1px dashed #ffffff2e;text-align:center;font-size:14.5px;color:#dfe8e2}
+.map small{display:block;color:#8f9c94;font-size:12px;margin-top:3px}
+.chk{display:grid;gap:19px;font-size:14.5px;color:#dfe8e2}
+.chk div{display:flex;justify-content:space-between;align-items:center}
+.chk b{font-weight:600}.chk s{color:#f6a08a;text-decoration:none}.chk em{font-style:normal;color:#9ff0bb}
+""",
+)
+
+
 def main(only=None):
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(channel="chrome")
         pg = browser.new_page(viewport={"width": 1440, "height": 960}, device_scale_factor=1)
         for name, html in COVERS.items():
             if only and name not in only:

@@ -31,14 +31,14 @@ const openProject = (name: string) => {
 };
 
 describe("project dialog", () => {
-  it("pins MehZ Solution, the portfolio, the law firm and the SMS follow-up first, with every glowing spotlight in the top ten", () => {
+  it("opens with MehZ Solution, the portfolio, the directory and the law firm, with every glowing spotlight in the top ten", () => {
     render(<EngineeringStudio />);
     const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     expect(names[0]).toBe("MehZ Solution");
     expect(names[1]).toBe("Engineering Portfolio");
-    expect(names[2]).toBe("Law Firm Speed, CRM & Booking");
-    expect(names[3]).toBe("Multi-Site Follow-up");
+    expect(names[2]).toBe("Local Business Directory");
+    expect(names[3]).toBe("Law Firm Speed, CRM & Booking");
     for (const id of studioConfig.spotlight.glow) {
       const name = studioProjects.find((project) => project.id === id)!.name;
       const index = names.indexOf(name);
@@ -53,18 +53,23 @@ describe("project dialog", () => {
   it("alternates one independent build and one client project after the first four until client work runs out", () => {
     render(<EngineeringStudio />);
     const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
-    // Owner-placed exceptions (December 2, 2026: Client Call Recorder at #10 by owner decision);
-    // every other card keeps the alternation.
-    const ownerPlaced = new Map([["Client Call Recorder", 10]]);
-    const allNames = cards.map((card) => card.querySelector("h3")?.textContent);
-    for (const [name, position] of ownerPlaced) expect(allNames.indexOf(name) + 1, name).toBe(position);
-    const names = allNames.filter((name) => !ownerPlaced.has(name ?? ""));
+    // Owner decision, December 20, 2026: strict alternation, with no placed exceptions.
+    const names = cards.map((card) => card.querySelector("h3")?.textContent);
     const type = (name: string | null | undefined) =>
       projectEvidence[studioProjects.find((project) => project.name === name)!.id].engagement.type;
     const rest = names.slice(4).map(type);
     const clientsLeft = rest.filter((t) => t === "Client project").length;
     const paired = rest.slice(0, clientsLeft * 2);
     paired.forEach((t, i) => expect(t, `${i + 5}: ${names[i + 4]}`).toBe(i % 2 === 0 ? "Independent build" : "Client project"));
+  });
+
+  it("shows the same order in the home cards and the full index", () => {
+    render(<EngineeringStudio />);
+    const order = studioConfig.spotlight.order.map((id) => `/work/${id}`);
+    const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-open")];
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual(order.slice(0, studioConfig.spotlight.homeCards));
+    const index = [...document.querySelectorAll("#studio-project-index a")];
+    expect(index.map((row) => row.getAttribute("href"))).toEqual(order);
   });
 
   it("keeps the glow on a spotlight project's dialog only", () => {

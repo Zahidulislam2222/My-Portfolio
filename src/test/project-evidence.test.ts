@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { studioConfig, studioProjects } from "@/config/studio.config";
+import { privateName } from "./private-names";
 import { documentBasePath, projectEvidence } from "@/config/project-evidence.config";
 
 const publicDir = resolve(__dirname, "../../public");
@@ -36,7 +37,7 @@ describe("project evidence", () => {
   it("keeps the incident-response client anonymous", () => {
     const incident = projectEvidence["wordpress-incident-response"];
     expect(incident.engagement.client).toBe("Name withheld");
-    expect(JSON.stringify(incident)).not.toMatch(/fine touch|ftm/i);
+    expect(JSON.stringify(incident)).not.toMatch(privateName("incident"));
     const incidentIds = studioProjects
       .filter((p) => projectEvidence[p.id].engagement.client === "Name withheld")
       .map((p) => p.id);
@@ -69,6 +70,7 @@ describe("project evidence", () => {
       "ftm-social-media",
       "groza-accessibility",
       "jwalker-knowledge-assistant",
+      "local-business-directory",
       "playwright-cline-integration",
       "wordpress-incident-response",
       "yuktha-wellness",

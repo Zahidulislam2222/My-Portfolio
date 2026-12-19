@@ -41,8 +41,8 @@ export const portfolioConfig = {
      📊 STATISTICS (Animated Counters)
      ======================================== */
   stats: [
-    { label: "Selected Projects", value: 33, suffix: "" },
-    { label: "VoiceBridge Backend Tests", value: 258, suffix: "" },
+    { label: "Selected Projects", value: 35, suffix: "" },
+    { label: "VoiceBridge Backend Tests", value: 312, suffix: "" },
     { label: "Kindred Browser Passes", value: 55, suffix: "" },
     { label: "RegenAI Sample Products", value: 6, suffix: "" }
   ],
@@ -104,8 +104,8 @@ export const portfolioConfig = {
       "automation",
       "fullstack"
     ],
-    "description": "A live Retell web call booked an appointment and completed calendar and CRM jobs through guarded releases.",
-    "fullDescription": "A deployed single-business voice-agent platform with owner sign-in, grounded knowledge, scoped Retell/Vapi and MCP tools, explicit booking confirmation and durable worker recovery. On October 25 an owner Retell web call joined audio, checked availability and booked a repair visit; the worker then completed the Google Calendar and HubSpot CRM jobs. The caller was a clearly labelled recorded test voice; the agent, engine, worker, database, calendar and CRM were live. Four earlier calls exposed case-sensitive service matching, low caller audio, a missing year and an expired Google token, and each cause was fixed before the next call. Three guarded backend releases each took a database backup, kept a rollback target, matched 16/16 release files and 15/15 image modules and preserved 77 unrelated containers. The backend suite passed 258/258. The Vapi path, phone numbers, Google OAuth production publishing, a pre-call token check, provider-data deletion and backup replay remain open, and general follow-up email stays disabled. One booked call is a functional result, not a reliability or capacity measurement.",
+    "description": "An AI receptionist that booked an appointment on a live Retell web call and completed the calendar and CRM jobs, now with a help assistant that cites its sources.",
+    "fullDescription": "A deployed single-business voice-agent platform with owner sign-in, grounded knowledge, scoped Retell/Vapi and MCP tools, explicit booking confirmation and durable worker recovery. On October 25 an owner Retell web call joined audio, checked availability and booked a repair visit; the worker then completed the Google Calendar and HubSpot CRM jobs. The caller was a clearly labelled test voice; the agent, engine, worker, database, calendar and CRM were live. The December 10 release (backend 26, frontend 12) adds a help assistant on the website and in the owner console. It answers from 14 approved articles, cites the article behind each answer, and refuses requests for secrets, other businesses' data or actions. On questions it had not seen during development it gave the expected source for 7 of 8 and refused 7 of 7 correctly; 7 of 8 is still below the 90% target. Signed-in operators now reach a live console with Voices, Usage and Help pages, and five access keys and two encryption keys were replaced, with the old keys rejected on all four MCP surfaces. 312 backend tests against real PostgreSQL and 116 frontend tests pass, every release file matched the live server, and all 21 public routes pass the live browser test. The Vapi path, phone numbers, Google OAuth production publishing, a pre-call token check, provider-data deletion, backup replay, external follow-up email, an independent penetration review and a second server remain open. One booked call is a functional result, not a reliability or capacity measurement.",
     "thumbnail": "/studio/voicebridge-cover.webp",
     "technologies": [
       "Python",
@@ -114,14 +114,14 @@ export const portfolioConfig = {
       "MCP"
     ],
     "achievements": [
-      "Deployed · first booked voice call verified · Vapi path pending",
-      "Google Doc reviewed October 25, 2026; open gates stated above"
+      "Deployed release, December 10 · 312 backend and 116 frontend tests pass",
+      "Technical overview updated December 10, 2026; release dates, test results and open items stated above"
     ],
     "liveUrl": "https://voicebridge.zahidul-islam.com/",
     "githubUrl": "https://github.com/Zahidulislam2222/voicebridge",
     "featured": true,
     "metrics": {
-      "delivery": "Deployed · first booked voice call verified · Vapi path pending"
+      "delivery": "Deployed release, December 10 · 312 backend and 116 frontend tests pass"
     },
     "pdfUrl": "/docs/voicebridge-technical-overview.pdf"
   },
@@ -487,8 +487,8 @@ export const portfolioConfig = {
       "ai-ml",
       "automation"
     ],
-    "description": "Native Elementor publishing, browser-only reader tools and documented operating boundaries.",
-    "fullDescription": "A deployed WordPress/Elementor editorial build with 66 native layouts, a device-local library/search and six educational tools. The September release recorded browser/security checks, administrator editing, an independent restore and 141-file parity. The later documentation review recorded 316 passing offline checks, one failing retained AskMe test and two unrun runtime-dependent suites. October 14 confirmed an HTTP 200 response and the known duplicate HSTS header. Visual, screen-reader, physical-device and recurring restore acceptance remain open; clinical validity, full compliance and million-reader capacity are not claimed.",
+    "description": "A native WordPress and Elementor health-technology magazine with a careful site guide: it refuses medical advice, always shows emergency numbers and answers only from the site's own pages.",
+    "fullDescription": "A deployed WordPress/Elementor editorial site with 66 native pages and no HTML widgets, a device-local library and search, and six educational tools. The December 4 release adds a site guide, \"Ask the library\", that runs in the browser, links only to the site's own pages, always shows an emergency line and refuses medical advice. Optional \"Ask AI\" answers went live the same day, after an independent security review whose findings were all fixed. On a fresh question set they scored 22 of 22 page answers, 10 of 10 uncovered questions, 12 of 12 medical refusals and 8 of 8 injection attempts. In that set 7 of 8 emergencies were recognised, and the eighth was stopped before any AI call by the medical check, whose reply also names the emergency numbers. On its own separate set the in-browser guide recognised 21 of 30 emergencies and 29 of 30 medical questions, so the emergency line that is always on screen is the main safeguard. AI use is capped at USD 0.16 a day. Twelve offline suites pass 427+ checks, live checks passed 21 of 21 for HTTP and security and 13 of 13 for browser use, and all 129 deployed files match the reviewed release. Backups run every day with an off-server copy, and an isolated restore passed. Imported articles still await editorial review and stay out of search engines until then. Clinical validity, full legal compliance and million-reader capacity are not claimed.",
     "images": [
       "https://github.com/user-attachments/assets/477fc801-f7da-436e-b8a7-574368524761",
       "https://github.com/user-attachments/assets/cc032c66-001f-489c-b268-034cd2f2a0d3",
@@ -508,11 +508,12 @@ export const portfolioConfig = {
     "technologies": [
       "WordPress",
       "Elementor",
-      "Browser tools"
+      "Browser tools",
+      "AI site guide"
     ],
     "achievements": [
-      "Native WordPress build · quality backlog documented",
-      "Source review October 14, 2026 · dated verification"
+      "Release live December 4 · 427+ offline checks pass, 21 of 21 live HTTP and security checks",
+      "Technical overview updated December 4, 2026; release dates, test results and open items stated above"
     ],
     "liveUrl": "https://healthcodeanalysis.zahidul-islam.com/",
     "githubLinks": [
@@ -530,7 +531,7 @@ export const portfolioConfig = {
     "featured": false,
     "isWordpress": true,
     "metrics": {
-      "delivery": "Native WordPress build · quality backlog documented"
+      "delivery": "Release live December 4 · 427+ offline checks pass, 21 of 21 live HTTP and security checks"
     }
   },
   {
@@ -1046,25 +1047,25 @@ export const portfolioConfig = {
       "fullstack",
       "automation"
     ],
-    "description": "Versioned catalog evidence, cited quotations and approved drafts across account roles and multi-format ingestion.",
-    "fullDescription": "An independently built commerce evidence platform. Live release 02 (October 18) adds persistent account workspaces with four roles, bounded JSON/CSV/PDF/image ingestion, current-source retrieval with context inspection, cited quotations, temporal review, durable jobs, explicit approval and provenance export. React/TypeScript and FastAPI/PostgreSQL run together; Shopify access is read-products-only. Hosted checks on the newer published source passed 155 PostgreSQL/CPU/infrastructure checks, 17 Node checks and 102 desktop/mobile browser cases with zero skips. The live release matched 228 local/archive/live artifacts, passed 46 public browser cases and reproduced 27 SQL table snapshots with restricted-role/RLS probes. A newer release 03 was stopped before promotion at the owner's request, so its source-only assistant changes are not live. Shopify publishing and model training remain roadmap work; million-user capacity and 99% availability are future targets, not measurements.",
+    "description": "Turns product data into cited evidence: an assistant that answers only when every part of a question is supported, reviewed drafts, and guarded publishing to Shopify with a tested undo.",
+    "fullDescription": "An independently built commerce evidence platform. Release 0.3.0 went live on December 12 and completes the ten build phases. It takes in catalogs, PDFs and images, keeps every source revision, and answers with cited quotations. An optional outside AI model, capped per day, can only choose which quotations answer the question; it never writes the answer. On a fresh 40-question set, written and frozen by an independent AI agent and run on a generated three-product catalog, it scored 40 of 40 with no critical answer. Approved drafts can now be published to one Shopify development store, with an exact before and after view, a second-factor confirmation, a read-back from the store, a kill switch and an undo. Publishing was exercised there on December 12 and is currently paused by the kill switch. Accounts gained email verification, password recovery, two-step sign-in, data export and deletion. Five model experiments ran on local hardware under a promotion rule, and none of the trained models is served yet. 315 backend and infrastructure tests pass against PostgreSQL, all 249 deployed files match the release manifest, encrypted backups leave the server every night and a restore rehearsal took 13.6 seconds. The public help assistant, a separate tool, scored 12 of 16 with one critical answer on its latest set, so it still needs work. The product records are generated test data, not a customer's catalog; million-user capacity and 99% availability are future targets, not measurements.",
     "thumbnail": "/studio/vericommerce-ai-cover.webp",
     "technologies": [
-      "React",
-      "TypeScript",
+      "React / TypeScript",
       "FastAPI",
       "PostgreSQL",
-      "ONNX"
+      "ONNX",
+      "Shopify Admin API"
     ],
     "achievements": [
-      "Deployed release 02 · Shopify read-only, publishing remains roadmap work",
-      "Google Doc release record reviewed October 25, 2026; October 18 release evidence and open gates stated above"
+      "Release 0.3.0 live December 12 · 315 backend tests pass, all ten build phases complete",
+      "Technical overview updated December 12, 2026; release dates, test results and open items stated above"
     ],
     "liveUrl": "https://vericommerce.zahidul-islam.com/",
     "githubUrl": "https://github.com/Zahidulislam2222/VeriCommerce-AI",
     "featured": true,
     "metrics": {
-      "delivery": "Deployed release 02 · Shopify read-only, publishing remains roadmap work"
+      "delivery": "Release 0.3.0 live December 12 · 315 backend tests pass, all ten build phases complete"
     },
     "pdfUrl": "/docs/vericommerce-ai-technical-overview.pdf"
   },
@@ -1076,8 +1077,8 @@ export const portfolioConfig = {
       "fullstack",
       "automation"
     ],
-    "description": "Three bounded Hermes roles turn permitted knowledge into reviewed drafts, commitments and internal receipts.",
-    "fullDescription": "A self-hosted agent operations platform using Nous Research's Hermes Agent, PostgreSQL workflow ownership and bounded coordinator, researcher and operator roles. Authenticated Operations provides versioned text knowledge, durable tasks, retries/cancellation, source-linked structured outputs, exact human approval, internal receipts and persisted workflow memory. The October 15 live workflow recovered after a worker interruption, completed all three roles and recorded two source-backed commitments with an internal receipt. Altered approval and replay were rejected; encrypted off-host database restoration matched schema and business records. This is one successful workflow, not a statistical reliability benchmark. Approval commits internal records; email delivery and third-party CRM updates are not enabled. Open registration, subscription checkout, broader customer admission, scheduled recovery guarantees and million-user capacity remain separate gates.",
+    "description": "Three bounded AI roles prepare the work, a person approves the exact action, and only then a separate executor sends it through Gmail, Google Drive or Telegram.",
+    "fullDescription": "A self-hosted agent operations platform using Nous Research's Hermes Agent, with PostgreSQL owning the workflow and bounded coordinator, researcher and operator roles. Releases 06 to 14 delivered the ten build phases between October 16 and December 7, with scheduled backups as the one open item. It now has invitations, four workspace roles and two-step sign-in, row-level security on every workspace table, permission-filtered hybrid search with citations, and batches with dependencies, retries and dead letters. Each approved action is bound to a SHA-256 digest and carried out by a separate executor that never resends. Gmail, Google Drive and Telegram run behind it, limited to accounts and recipients I control. 527 automated tests pass (107 frontend, and 420 backend against real PostgreSQL) and the adversarial suite passed 90 of 90 runs. Two targets were missed: the workflow evaluation scored 0.873 against 0.90, and the public help assistant scored 0.50 against 0.80, so it is not shown. In a lab load test on one PC, 500 simulated users ran for five minutes with no errors at about 30 requests per second, but the p95 read took 14 seconds because one API process was the bottleneck. Open registration, subscription checkout and million-user capacity remain open.",
     "thumbnail": "/studio/praxisforge-ai-cover.webp",
     "technologies": [
       "Hermes Agent",
@@ -1087,14 +1088,14 @@ export const portfolioConfig = {
       "Local inference"
     ],
     "achievements": [
-      "Deployed owner operations · external delivery remains gated",
-      "Source review October 16, 2026 · dated release evidence"
+      "Release 14 live December 7 · 527 tests pass, 90 of 90 adversarial runs passed",
+      "Technical overview updated December 7, 2026; release dates, test results and open items stated above"
     ],
     "liveUrl": "https://praxisforge.zahidul-islam.com/",
     "githubUrl": "https://github.com/Zahidulislam2222/PraxisForge-AI",
     "featured": true,
     "metrics": {
-      "delivery": "Deployed owner operations · external delivery remains gated"
+      "delivery": "Release 14 live December 7 · 527 tests pass, 90 of 90 adversarial runs passed"
     },
     "pdfUrl": "/docs/praxisforge-ai-technical-overview.pdf"
   },
@@ -1106,25 +1107,25 @@ export const portfolioConfig = {
       "fullstack",
       "automation"
     ],
-    "description": "A human-led collaboration interface with task revisions, separate approvals and portable public engineering documentation.",
-    "fullDescription": "An independent collaboration product with a deployed Next.js/React/TypeScript website, 25 public routes and nine workspace views. Browser-tab-local interactions cover task creation, search, status changes, conversations, version-aware client/developer approvals and report downloads. The October 16 release recorded 21 automated tests, 100 route/viewport checks, quality/security CI and 175 matching deployment hashes. Fonts and media are self-hosted, with reduced-motion support and portable static deployment. Workspace state resets on reload. Authentication, persistent collaboration, agent execution and external actions remain roadmap work. Availability and million-user capacity are future qualification targets, not achieved results.",
+    "description": "One workspace where clients, developers and bounded AI agents share the same task, and two different people must approve before anything ships.",
+    "fullDescription": "An independent, self-hostable collaboration product. Release 0.4.0, live since December 10, has a signed-in application that stores tasks, conversations, files, runs and approvals in PostgreSQL. A local AI model writes a cited draft from selected sources, or proposes a Python change whose protected tests run in a sandbox with no network. A separate reviewer step checks the exact result, then the client approves the content and a developer separately approves the release. An approved code change becomes a GitHub review branch and pull request. Workspaces also have private files, live updates, recurring schedules, permanent source erasure, two-step sign-in and row-level security on all 22 workspace tables. Encrypted backups are copied off the server every night and have been restored in drills. 194 backend tests pass on SQLite and 199 on PostgreSQL 18, with 30 frontend tests, and every deployed file matched the reviewed release. A load test of 10 requests per second for 60 seconds returned no errors with p95 under 450 ms. The help assistant is built but switched off, because the current local model scored 0.25 against the 0.9 it needs. Accounts are enrolled by the operator, customer personal data waits for a legal review, and 99% availability and million-user capacity are targets, not results.",
     "thumbnail": "/studio/synqharbor-ai-cover.webp",
     "technologies": [
-      "Next.js",
-      "React",
+      "FastAPI",
+      "PostgreSQL",
+      "Next.js / React",
       "TypeScript",
-      "Motion",
-      "Static hosting"
+      "gVisor sandbox"
     ],
     "achievements": [
-      "Deployed website and browser-local workspace · backend planned",
-      "Source review October 16, 2026 · dated release evidence"
+      "Release 0.4.0 live December 10 · 199 backend tests pass on PostgreSQL",
+      "Technical overview updated December 10, 2026; release dates, test results and open items stated above"
     ],
     "liveUrl": "https://synqharbor.zahidul-islam.com/",
     "githubUrl": "https://github.com/Zahidulislam2222/synqharbor-ai",
     "featured": true,
     "metrics": {
-      "delivery": "Deployed website and browser-local workspace · backend planned"
+      "delivery": "Release 0.4.0 live December 10 · 199 backend tests pass on PostgreSQL"
     },
     "pdfUrl": "/docs/synqharbor-ai-technical-overview.pdf"
   },
@@ -1267,6 +1268,35 @@ export const portfolioConfig = {
     },
     "githubUrl": "https://github.com/Zahidulislam2222/client-call-recorder",
     "pdfUrl": "/docs/client-call-recorder-technical-overview.pdf"
+  },
+  {
+    "id": "plumbing-website-previews",
+    "title": "Plumbing Website Previews",
+    "category": [
+      "fullstack",
+      "automation"
+    ],
+    "description": "A personal preview website for each plumbing business, built only from its public Google listing, with one-tap calling and a ready-written message.",
+    "fullDescription": "My own build for MehZ Solution. Many small plumbing businesses in Jamaica have only a Google Maps listing, so each preview shows the owner what their own website could look like before they decide anything. Every sentence comes from the public listing or is neutral advice, and the tests fail if a page promises a warranty, a price or a response time. A visitor can call in one tap, or answer four short questions and send a ready-written message by WhatsApp or text; the site itself sends and stores nothing. The first version came from a website template with promises no listing supports and stock photos. On December 4 it was rebuilt around facts only, private by default: no cookies, no tracking and no third-party requests until a visitor asks for the map. On a slowed-down phone in lab tests, a first visit dropped from 528 KB to 218 KB and the largest content from 3.8 to 2.3 seconds. Automated WCAG 2.2 AA checks find no serious or critical issue on any of the eight pages, and 32 unit, 5 build and 19 real-browser tests pass. Release files are checksum-matched on the server and through the public address, going back to the previous release took 7.6 seconds in a drill, and an uptime check runs every 3 hours. Every page says it is a preview and not the official website, offers removal and stays out of search engines. The businesses are not listed here.",
+    "thumbnail": "/studio/plumbing-website-previews-cover.webp",
+    "technologies": [
+      "React 19",
+      "Vite",
+      "Tailwind CSS",
+      "Playwright / axe-core",
+      "Docker / nginx"
+    ],
+    "achievements": [
+      "Live since October 29 · rebuilt and verified December 4, 2026",
+      "Public repository and technical overview, December 4, 2026; test results and limits stated above"
+    ],
+    "liveUrl": "https://plumbing.mehzsolution.com/",
+    "githubUrl": "https://github.com/Zahidulislam2222/plumbing-website-previews",
+    "featured": false,
+    "metrics": {
+      "delivery": "Live since October 29 · rebuilt and verified December 4, 2026"
+    },
+    "pdfUrl": "/docs/plumbing-website-previews-technical-overview.pdf"
   }
 ],
 

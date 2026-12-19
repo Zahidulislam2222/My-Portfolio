@@ -74,9 +74,9 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "Law Firm Speed, CRM & Booking",
     "category": "Web & Commerce",
     "domain": "LEGAL INTAKE, CRM & WEB PERFORMANCE",
-    "summary": "An immigration law firm's site made faster, a pay-first booking, GoHighLevel pipelines, Clio Manage hand-offs, the move off Clio Grow and Google Ads tracking through Zapier.",
-    "status": "Client project · live November 2026",
-    "detail": "Paid work for an immigration law firm through a marketing agency, November 2026 to present. Speed: fifteen measured changes to the WordPress and Elementor site took mobile pages scoring 90+ from 4 to 10 of 12 page types and desktop from 5 to 12 of 12, the home page from 4.26 MB to 0.67 MB and the Fees page from 66 to 97; a later sweep of all 194 pages left 177 at 90+ on mobile and fixed the slowest (CRS calculator 72 → 95). Booking: a client pays through Clio Payments and only a confirmed payment creates the appointment on the right lawyer's calendar, with a Google Meet link, one email and one text; clients reschedule themselves, and seven lawyers can be booked. CRM: GoHighLevel pipelines, cards and workflows (40 cleaned down to 17, all published), a Firm Desk dashboard, 15-minute buffers on every lawyer's calendar, and a same-day restore after a third-party integration deleted all 12,527 contacts with the cards, pipelines and fields. Clio: a Won card opens the Clio Manage matter, a completed consult adds the consultation fee, signed retainers are filed in the matter, and on Clio Grow's last day all 1,718 matters moved into the CRM with 0 errors and 82 open ones became pipeline cards. Since then every old Grow matter has its own card (1,635 on a separate board), and a paid online consultation gets its Clio Manage matter automatically within about five minutes. Ads: the Google click ID is kept for 90 days and passed into the forms, Zapier sends offline conversions without double counting a reschedule, a real paid test sent both conversions end to end, and a Lead Sources report shows Google Ads leads per day, week and month. No real client data is shown, and the firm is not named.",
+    "summary": "An immigration law firm's site made faster, a pay-first booking, GoHighLevel pipelines, automatic Clio Manage matters, retainers signed online and Google Ads tracking.",
+    "status": "Client project · live, latest work December 2026",
+    "detail": "Paid work for an immigration law firm through a marketing agency, November 2026 to present. Speed: on December 20, 192 of 196 pages scored 90+ on mobile and 195 of 196 on desktop (one lab run per page), up from 177 and 186 of 194 on November 18. The Fees page went from 66 to 97 on mobile and the booking page from 86 to 98, and after longer page caching and a cache warmer every page gave its first response within 0.83 seconds. Booking: a client pays through Clio Payments and only a confirmed payment creates the appointment on the right lawyer's calendar, with a Google Meet link, an email and a text. Clients reschedule themselves with no second payment, and seven lawyers can be booked, with buffers and reminders on every calendar. CRM: GoHighLevel pipelines, cards and workflows, a Firm Desk dashboard, a staff alert for every client message and missed call, and a same-day restore after a third-party integration deleted 12,527 contacts. Clio: a paid online consultation gets its Clio Manage matter automatically in about five minutes, retainers are sent, signed and filed from the card, and 1,717 of 1,718 Clio Grow matters moved into the CRM before Grow was switched off (the last one was empty). Ads: the Google click ID is kept for 90 days, Zapier sends offline conversions without double counting a reschedule, and a signed case is reported once with its real fee. The two apps pass 2,213 automated tests. Some December changes are live and tested but had not yet met their first real use when the overview was written. No real client data is shown, and the firm is not named.",
     "stack": [
       "GoHighLevel",
       "Clio",
@@ -86,7 +86,7 @@ export const studioProjects = z.array(projectSchema).parse([
     ],
     "visual": "network",
     "featured": true,
-    "evidence": "Google Doc technical overview, November 25, 2026; delivered work only",
+    "evidence": "Public technical overview for work from November 2 to December 18, 2026, with a speed check on December 20; the client's own systems are private",
     "image": "/studio/ftm-law-firm-booking-cover.webp",
     "imageKind": "illustration",
     "imageAlt": "Illustration of Law Firm Speed & Booking: a consultation booking form with a pay-and-book button, PageSpeed scores before and after, and the steps from payment to appointment, CRM card and Clio matter"
@@ -96,9 +96,9 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "VoiceBridge",
     "category": "AI & Agents",
     "domain": "VOICE & BUSINESS AUTOMATION",
-    "summary": "A live Retell web call booked an appointment and completed calendar and CRM jobs through guarded releases.",
-    "status": "Deployed · live Retell call booked a test appointment end to end",
-    "detail": "A deployed single-business voice-agent platform with owner sign-in, grounded knowledge, scoped Retell/Vapi and MCP tools, explicit booking confirmation and durable worker recovery. On October 25 an owner Retell web call joined audio, checked availability and booked a repair visit; the worker then completed the Google Calendar and HubSpot CRM jobs. The caller was a clearly labelled test voice; the agent, engine, worker, database, calendar and CRM were live. Four earlier calls exposed case-sensitive service matching, low caller audio, a missing year and an expired Google token, and each cause was fixed before the next call. Three guarded backend releases each took a database backup, kept a rollback target, matched 16/16 release files and 15/15 image modules and preserved 77 unrelated containers. The backend suite passed 258/258. The Vapi path, phone numbers, Google OAuth production publishing, a pre-call token check, provider-data deletion and backup replay remain open, and general follow-up email stays disabled. One booked call is a functional result, not a reliability or capacity measurement.",
+    "summary": "An AI receptionist that booked an appointment on a live Retell web call and completed the calendar and CRM jobs, now with a help assistant that cites its sources.",
+    "status": "Deployed release, December 10 · 312 backend and 116 frontend tests pass",
+    "detail": "A deployed single-business voice-agent platform with owner sign-in, grounded knowledge, scoped Retell/Vapi and MCP tools, explicit booking confirmation and durable worker recovery. On October 25 an owner Retell web call joined audio, checked availability and booked a repair visit; the worker then completed the Google Calendar and HubSpot CRM jobs. The caller was a clearly labelled test voice; the agent, engine, worker, database, calendar and CRM were live. The December 10 release (backend 26, frontend 12) adds a help assistant on the website and in the owner console. It answers from 14 approved articles, cites the article behind each answer, and refuses requests for secrets, other businesses' data or actions. On questions it had not seen during development it gave the expected source for 7 of 8 and refused 7 of 7 correctly; 7 of 8 is still below the 90% target. Signed-in operators now reach a live console with Voices, Usage and Help pages, and five access keys and two encryption keys were replaced, with the old keys rejected on all four MCP surfaces. 312 backend tests against real PostgreSQL and 116 frontend tests pass, every release file matched the live server, and all 21 public routes pass the live browser test. The Vapi path, phone numbers, Google OAuth production publishing, a pre-call token check, provider-data deletion, backup replay, external follow-up email, an independent penetration review and a second server remain open. One booked call is a functional result, not a reliability or capacity measurement.",
     "stack": [
       "Python",
       "PostgreSQL",
@@ -107,7 +107,7 @@ export const studioProjects = z.array(projectSchema).parse([
     ],
     "visual": "network",
     "featured": true,
-    "evidence": "Google Doc reviewed October 25, 2026; open gates stated above",
+    "evidence": "Technical overview updated December 10, 2026; release dates, test results and open items stated above",
     "image": "/studio/voicebridge-cover.webp",
     "imageKind": "screenshot",
     "imageAlt": "VoiceBridge public voice-agent website"
@@ -453,18 +453,19 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "HealthCode Analysis",
     "category": "Web & Commerce",
     "domain": "NATIVE CMS & EDITORIAL",
-    "summary": "Native Elementor publishing, browser-only reader tools and documented operating boundaries.",
-    "status": "Native WordPress site · 66 native layouts",
-    "detail": "A deployed WordPress/Elementor editorial site with 66 native layouts, a device-local library/search and six educational tools. The September release recorded browser/security checks, administrator editing, an independent restore and 141-file parity. The later documentation review recorded 316 passing offline checks, one failing retained AskMe test and two unrun runtime-dependent suites. October 14 confirmed an HTTP 200 response and the known duplicate HSTS header. Visual, screen-reader, physical-device and recurring restore acceptance remain open; clinical validity, full compliance and million-reader capacity are not claimed.",
+    "summary": "A native WordPress and Elementor health-technology magazine with a careful site guide: it refuses medical advice, always shows emergency numbers and answers only from the site's own pages.",
+    "status": "Release live December 4 · 427+ offline checks pass, 21 of 21 live HTTP and security checks",
+    "detail": "A deployed WordPress/Elementor editorial site with 66 native pages and no HTML widgets, a device-local library and search, and six educational tools. The December 4 release adds a site guide, \"Ask the library\", that runs in the browser, links only to the site's own pages, always shows an emergency line and refuses medical advice. Optional \"Ask AI\" answers went live the same day, after an independent security review whose findings were all fixed. On a fresh question set they scored 22 of 22 page answers, 10 of 10 uncovered questions, 12 of 12 medical refusals and 8 of 8 injection attempts. In that set 7 of 8 emergencies were recognised, and the eighth was stopped before any AI call by the medical check, whose reply also names the emergency numbers. On its own separate set the in-browser guide recognised 21 of 30 emergencies and 29 of 30 medical questions, so the emergency line that is always on screen is the main safeguard. AI use is capped at USD 0.16 a day. Twelve offline suites pass 427+ checks, live checks passed 21 of 21 for HTTP and security and 13 of 13 for browser use, and all 129 deployed files match the reviewed release. Backups run every day with an off-server copy, and an isolated restore passed. Imported articles still await editorial review and stay out of search engines until then. Clinical validity, full legal compliance and million-reader capacity are not claimed.",
     "stack": [
       "WordPress",
       "Elementor",
-      "Browser tools"
+      "Browser tools",
+      "AI site guide"
     ],
     "image": "/studio/healthcode.webp",
     "visual": "capture",
     "featured": false,
-    "evidence": "Source review October 14, 2026; verification dates and open gates stated above"
+    "evidence": "Technical overview updated December 4, 2026; release dates, test results and open items stated above"
   },
   {
     "id": "everyday-dental-surgery",
@@ -534,19 +535,19 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "VeriCommerce AI",
     "category": "AI & Agents",
     "domain": "EVIDENCE-GROUNDED COMMERCE",
-    "summary": "Versioned catalog evidence, cited quotations and approved drafts across account roles and multi-format ingestion.",
-    "status": "Deployed release 02 · 102 browser cases pass",
-    "detail": "An independently built commerce evidence platform. Live release 02 (October 18) adds persistent account workspaces with four roles, bounded JSON/CSV/PDF/image ingestion, current-source retrieval with context inspection, cited quotations, temporal review, durable jobs, explicit approval and provenance export. React/TypeScript and FastAPI/PostgreSQL run together; Shopify access is read-products-only. Hosted checks on the newer published source passed 155 PostgreSQL/CPU/infrastructure checks, 17 Node checks and 102 desktop/mobile browser cases with zero skips. The live release matched 228 local/archive/live artifacts, passed 46 public browser cases and reproduced 27 SQL table snapshots with restricted-role/RLS probes. A newer release 03 was stopped before promotion at the owner's request, so its source-only assistant changes are not live. Shopify publishing and model training remain roadmap work; million-user capacity and 99% availability are future targets, not measurements.",
+    "summary": "Turns product data into cited evidence: an assistant that answers only when every part of a question is supported, reviewed drafts, and guarded publishing to Shopify with a tested undo.",
+    "status": "Release 0.3.0 live December 12 · 315 backend tests pass, all ten build phases complete",
+    "detail": "An independently built commerce evidence platform. Release 0.3.0 went live on December 12 and completes the ten build phases. It takes in catalogs, PDFs and images, keeps every source revision, and answers with cited quotations. An optional outside AI model, capped per day, can only choose which quotations answer the question; it never writes the answer. On a fresh 40-question set, written and frozen by an independent AI agent and run on a generated three-product catalog, it scored 40 of 40 with no critical answer. Approved drafts can now be published to one Shopify development store, with an exact before and after view, a second-factor confirmation, a read-back from the store, a kill switch and an undo. Publishing was exercised there on December 12 and is currently paused by the kill switch. Accounts gained email verification, password recovery, two-step sign-in, data export and deletion. Five model experiments ran on local hardware under a promotion rule, and none of the trained models is served yet. 315 backend and infrastructure tests pass against PostgreSQL, all 249 deployed files match the release manifest, encrypted backups leave the server every night and a restore rehearsal took 13.6 seconds. The public help assistant, a separate tool, scored 12 of 16 with one critical answer on its latest set, so it still needs work. The product records are generated test data, not a customer's catalog; million-user capacity and 99% availability are future targets, not measurements.",
     "stack": [
-      "React",
-      "TypeScript",
+      "React / TypeScript",
       "FastAPI",
       "PostgreSQL",
-      "ONNX"
+      "ONNX",
+      "Shopify Admin API"
     ],
     "visual": "pipeline",
     "featured": true,
-    "evidence": "Google Doc release record reviewed October 25, 2026; October 18 release evidence and open gates stated above",
+    "evidence": "Technical overview updated December 12, 2026; release dates, test results and open items stated above",
     "image": "/studio/vericommerce-ai-cover.webp",
     "imageKind": "screenshot",
     "imageAlt": "VeriCommerce AI public evidence-commerce website"
@@ -556,9 +557,9 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "PraxisForge AI",
     "category": "AI & Agents",
     "domain": "DURABLE AGENT OPERATIONS",
-    "summary": "Three bounded Hermes roles turn permitted knowledge into reviewed drafts, commitments and internal receipts.",
-    "status": "Deployed owner operations with exact human approval",
-    "detail": "A self-hosted agent operations platform using Nous Research's Hermes Agent, PostgreSQL workflow ownership and bounded coordinator, researcher and operator roles. Authenticated Operations provides versioned text knowledge, durable tasks, retries/cancellation, source-linked structured outputs, exact human approval, internal receipts and persisted workflow memory. The October 15 live workflow recovered after a worker interruption, completed all three roles and recorded two source-backed commitments with an internal receipt. Altered approval and replay were rejected; encrypted off-host database restoration matched schema and business records. This is one successful workflow, not a statistical reliability benchmark. Approval commits internal records; email delivery and third-party CRM updates are not enabled. Open registration, subscription checkout, broader customer admission, scheduled recovery guarantees and million-user capacity remain separate gates.",
+    "summary": "Three bounded AI roles prepare the work, a person approves the exact action, and only then a separate executor sends it through Gmail, Google Drive or Telegram.",
+    "status": "Release 14 live December 7 · 527 tests pass, 90 of 90 adversarial runs passed",
+    "detail": "A self-hosted agent operations platform using Nous Research's Hermes Agent, with PostgreSQL owning the workflow and bounded coordinator, researcher and operator roles. Releases 06 to 14 delivered the ten build phases between October 16 and December 7, with scheduled backups as the one open item. It now has invitations, four workspace roles and two-step sign-in, row-level security on every workspace table, permission-filtered hybrid search with citations, and batches with dependencies, retries and dead letters. Each approved action is bound to a SHA-256 digest and carried out by a separate executor that never resends. Gmail, Google Drive and Telegram run behind it, limited to accounts and recipients I control. 527 automated tests pass (107 frontend, and 420 backend against real PostgreSQL) and the adversarial suite passed 90 of 90 runs. Two targets were missed: the workflow evaluation scored 0.873 against 0.90, and the public help assistant scored 0.50 against 0.80, so it is not shown. In a lab load test on one PC, 500 simulated users ran for five minutes with no errors at about 30 requests per second, but the p95 read took 14 seconds because one API process was the bottleneck. Open registration, subscription checkout and million-user capacity remain open.",
     "stack": [
       "Hermes Agent",
       "Python",
@@ -568,7 +569,7 @@ export const studioProjects = z.array(projectSchema).parse([
     ],
     "visual": "network",
     "featured": true,
-    "evidence": "Source review October 16, 2026; October 15 release evidence and open gates stated above",
+    "evidence": "Technical overview updated December 7, 2026; release dates, test results and open items stated above",
     "image": "/studio/praxisforge-ai-cover.webp",
     "imageKind": "screenshot",
     "imageAlt": "PraxisForge AI public agent-operations website"
@@ -578,19 +579,19 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "SynqHarbor AI",
     "category": "AI & Agents",
     "domain": "HUMAN-LED COLLABORATION",
-    "summary": "A human-led collaboration interface with task revisions, separate approvals and portable public engineering documentation.",
-    "status": "Deployed website and browser workspace · 21 tests, 100 route checks",
-    "detail": "An independent collaboration product with a deployed Next.js/React/TypeScript website, 25 public routes and nine workspace views. Browser-tab-local interactions cover task creation, search, status changes, conversations, version-aware client/developer approvals and report downloads. The October 16 release recorded 21 automated tests, 100 route/viewport checks, quality/security CI and 175 matching deployment hashes. Fonts and media are self-hosted, with reduced-motion support and portable static deployment. Workspace state resets on reload. Authentication, persistent collaboration, agent execution and external actions remain roadmap work. Availability and million-user capacity are future qualification targets, not achieved results.",
+    "summary": "One workspace where clients, developers and bounded AI agents share the same task, and two different people must approve before anything ships.",
+    "status": "Release 0.4.0 live December 10 · 199 backend tests pass on PostgreSQL",
+    "detail": "An independent, self-hostable collaboration product. Release 0.4.0, live since December 10, has a signed-in application that stores tasks, conversations, files, runs and approvals in PostgreSQL. A local AI model writes a cited draft from selected sources, or proposes a Python change whose protected tests run in a sandbox with no network. A separate reviewer step checks the exact result, then the client approves the content and a developer separately approves the release. An approved code change becomes a GitHub review branch and pull request. Workspaces also have private files, live updates, recurring schedules, permanent source erasure, two-step sign-in and row-level security on all 22 workspace tables. Encrypted backups are copied off the server every night and have been restored in drills. 194 backend tests pass on SQLite and 199 on PostgreSQL 18, with 30 frontend tests, and every deployed file matched the reviewed release. A load test of 10 requests per second for 60 seconds returned no errors with p95 under 450 ms. The help assistant is built but switched off, because the current local model scored 0.25 against the 0.9 it needs. Accounts are enrolled by the operator, customer personal data waits for a legal review, and 99% availability and million-user capacity are targets, not results.",
     "stack": [
-      "Next.js",
-      "React",
+      "FastAPI",
+      "PostgreSQL",
+      "Next.js / React",
       "TypeScript",
-      "Motion",
-      "Static hosting"
+      "gVisor sandbox"
     ],
     "visual": "capture",
     "featured": true,
-    "evidence": "Source review October 16, 2026; recorded release evidence and open backend gates stated above",
+    "evidence": "Technical overview updated December 10, 2026; release dates, test results and open items stated above",
     "image": "/studio/synqharbor-ai-cover.webp",
     "imageKind": "screenshot",
     "imageAlt": "SynqHarbor AI public collaboration website"
@@ -704,6 +705,50 @@ export const studioProjects = z.array(projectSchema).parse([
     "image": "/studio/client-call-recorder-cover.webp",
     "imageKind": "illustration",
     "imageAlt": "Illustration of the Client Call Recorder: the check file of a real client call with a quiet microphone balanced, the four sound tracks of the recording, the speech levels before and after, and the four steps from Start to a local transcript"
+  },
+  {
+    "id": "local-business-directory",
+    "name": "Local Business Directory",
+    "category": "Web & Commerce",
+    "domain": "DIRECTORY PLATFORM, PAYMENTS & CRM",
+    "summary": "A custom business directory for a US marketing company: public search, owner dashboards, yearly packages, a staff office and the client's CRM, working as one system.",
+    "status": "Client project · live December 2026, 2,331 automated checks pass",
+    "detail": "Client work from December 2026. A marketing company in the United States had a written specification and page designs but no software, and wanted a directory that earns from yearly listings and that its own team can run. I built it around their rules, prices and words, on their own server. Visitors search by everyday words, city, state or ZIP code. Customers claim member deals and write reviews. Business owners prove ownership, choose a yearly package and manage their own listing. Staff approve, edit and report from a private office, and change words, prices, menus, emails and pages without a developer. Every request is saved first, then a queue sends the emails, updates the CRM and tries again when another service is slow; one live price request finished all five of its jobs in 11.5 seconds. Packages run on Stripe, become active only after a signed confirmation and charge only the difference on an upgrade; payments are verified in Stripe's test mode so far. With 20,000 businesses loaded, showing a change fell from 18.8 seconds to between 1.0 and 1.5, and mixed public pages went from 277 to 2,357 a second on the same development PC. That compares two versions and is not a promise for a specific server. 1,165 server tests and 1,166 browser checks pass. In the wider Firefox and WebKit run 257 of 258 passed; the last one timed out under load and passed when repeated alone. All four roles were walked through on the live site with real inboxes. Backups run every night and a restore on the server passed all 15 checks. The client and their brand are not named.",
+    "stack": [
+      "Rust / Axum",
+      "PostgreSQL",
+      "TypeScript",
+      "Stripe",
+      "CRM API"
+    ],
+    "image": "/studio/local-business-directory-cover.webp",
+    "imageKind": "illustration",
+    "imageAlt": "Illustration of Local Business Directory showing search results, an owner dashboard and the delivery queue",
+    "visual": "pipeline",
+    "featured": true,
+    "evidence": "Public technical overview for work from December 2 to 20, 2026; the client and their brand are not named"
+  },
+  {
+    "id": "plumbing-website-previews",
+    "name": "Plumbing Website Previews",
+    "category": "Web & Commerce",
+    "domain": "LOCAL BUSINESS WEBSITES",
+    "summary": "A personal preview website for each plumbing business, built only from its public Google listing, with one-tap calling and a ready-written message.",
+    "status": "Live since October 29 · rebuilt and verified December 4, 2026",
+    "detail": "My own build for MehZ Solution. Many small plumbing businesses in Jamaica have only a Google Maps listing, so each preview shows the owner what their own website could look like before they decide anything. Every sentence comes from the public listing or is neutral advice, and the tests fail if a page promises a warranty, a price or a response time. A visitor can call in one tap, or answer four short questions and send a ready-written message by WhatsApp or text; the site itself sends and stores nothing. The first version came from a website template with promises no listing supports and stock photos. On December 4 it was rebuilt around facts only, private by default: no cookies, no tracking and no third-party requests until a visitor asks for the map. On a slowed-down phone in lab tests, a first visit dropped from 528 KB to 218 KB and the largest content from 3.8 to 2.3 seconds. Automated WCAG 2.2 AA checks find no serious or critical issue on any of the eight pages, and 32 unit, 5 build and 19 real-browser tests pass. Release files are checksum-matched on the server and through the public address, going back to the previous release took 7.6 seconds in a drill, and an uptime check runs every 3 hours. Every page says it is a preview and not the official website, offers removal and stays out of search engines. The businesses are not listed here.",
+    "stack": [
+      "React 19",
+      "Vite",
+      "Tailwind CSS",
+      "Playwright / axe-core",
+      "Docker / nginx"
+    ],
+    "image": "/studio/plumbing-website-previews-cover.webp",
+    "imageKind": "illustration",
+    "imageAlt": "Illustration of a plumbing website preview on a phone with its facts-only checks",
+    "visual": "capture",
+    "featured": false,
+    "evidence": "Public repository and technical overview, December 4, 2026; test results and limits stated above"
   }
 ]);
 
@@ -799,25 +844,28 @@ export const studioConfig = {
   reviewUrl: portfolioConfig.upworkProfileUrl,
   commitments: portfolioConfig.ethicalCommitment.items,
   projectHighlights: {
+    "local-business-directory": "One price request fully delivered in 11.5 seconds; with 20,000 businesses loaded, public pages went from 277 to 2,357 a second on one development PC.",
+    "plumbing-website-previews": "Facts-only preview sites: no third-party requests on load, and a first visit cut from 528 KB to 218 KB.",
+    "healthcode-analysis": "A site guide that refuses medical advice and always shows emergency numbers; 8 of 8 injection attempts handled.",
     "client-call-recorder": "One-click client call recorder with automatic checks, a balanced sound track (voices 24 dB apart to 0.3 dB in a real call) and local Whisper transcripts.",
     "personal-ai-agent": "Always-on agent on a ChatGPT plan with automatic DeepSeek backup (answered about 8 s after a live mid-task cut) and a lead finder sending client leads every 6 hours.",
     "groza-accessibility": "Paid WCAG 2.1 AA remediation: 100+ errors and 200+ contrast failures fixed with a PHP snippet and no theme edits.",
     "project-video-studio": "Script-to-video engine with layered composition, local human matting, checked captions/audio and safe shot reuse.",
     "mehz-solution": "My agency's live site on mehzsolution.com: service requests, client dashboard, owner admin and an AI assistant.",
     "zahidul-portfolio": "This site: prerendered case studies synced from source documents, with hash-checked releases.",
-    "ftm-law-firm-booking": "Law firm: faster site, pay-first booking, GoHighLevel pipelines, automatic Clio matters, Clio Grow migration and Ads tracking.",
+    "ftm-law-firm-booking": "192 of 196 pages scored 90+ on mobile in December lab runs; a paid booking makes the appointment, the CRM card and the Clio matter by itself.",
     "self-hosted-email-infrastructure": "Twelve authenticated mailboxes on two domains and a private hub with scheduling, folders and attachments; restore tested.",
     "playwright-cline-integration": "Human-approved Cline browser actions, restart verification and exact configuration recovery.",
-    "synqharbor-ai": "Human-led collaboration screens with revision-aware approvals, responsive public documentation and a portable static release.",
-    "vericommerce-ai": "Catalog evidence with account roles, multi-format ingestion, cited quotations and approved drafts with provenance export.",
-    "praxisforge-ai": "Three-role agent work with durable recovery, exact human approval, source-backed commitments and internal receipts.",
+    "synqharbor-ai": "Signed-in workspace with AI drafting and sandboxed coding; a client and a developer approve separately before a GitHub pull request opens.",
+    "vericommerce-ai": "Answers only when every part of a question is supported (40 of 40 on a fresh agent-written set over generated products), with guarded Shopify publishing and a tested undo.",
+    "praxisforge-ai": "Exact human approval before anything is sent: 90 of 90 adversarial runs passed, with Gmail, Drive and Telegram delivery to accounts I control.",
     "agentic-environment": "Custom Claude Code/Codex workflows, a lossless knowledge MCP and project-local handoffs with test/review/release gates.",
     "jwalker-knowledge-assistant": "Public source-linked answers from approved videos, with paid material excluded and scheduled knowledge refresh.",
     "ftm-sms-followup": "Form routing, complete booking confirmations and consent-aware follow-ups connected through n8n, Sheets and Twilio.",
     "ftm-seo-automation": "Validated AIOSEO updates through asynchronous jobs, with separate worker health and recovery checks.",
     "regenai-shopify": "A support studio with grounded context, persistent memory, image understanding and versioned human approval.",
     voicebridge:
-      "A live Retell web call booked a visit and completed calendar and CRM jobs; 258 backend checks pass.",
+      "A live Retell web call booked a visit and completed calendar and CRM jobs; 312 backend and 116 frontend tests pass.",
     "mediconnect-v3":
       "Deployed public website and CMS with every original article preserved; 676 unit and 77 browser tests passed.",
     equipcert:
@@ -837,10 +885,49 @@ export const studioConfig = {
     "ftm-social-media":
       "Client selection, revisions and internal approval connected to controlled campaign delivery.",
   } as Record<string, string>,
-  // Pinned to the front of the Work grid in this order; the rest keep their list order.
+  // The one project order (owner-approved December 20, 2026): the home page, the Work page,
+  // case-study navigation and the agency site's import all read it. Every project is listed once.
   spotlight: {
-    order: ["mehz-solution", "zahidul-portfolio", "ftm-law-firm-booking", "ftm-sms-followup", "personal-ai-agent", "yuktha-wellness", "voicebridge", "jwalker-knowledge-assistant", "mediconnect-v3", "client-call-recorder", "ftm-social-media", "fleetwright", "ftm-seo-automation", "agentic-environment", "wordpress-incident-response", "project-video-studio", "groza-accessibility", "regenai-shopify", "playwright-cline-integration", "vericommerce-ai"] as readonly string[],
-    glow: ["mehz-solution", "zahidul-portfolio", "ftm-law-firm-booking", "ftm-sms-followup", "mediconnect-v3", "yuktha-wellness"] as readonly string[],
+    order: [
+      "mehz-solution",
+      "zahidul-portfolio",
+      "local-business-directory",
+      "ftm-law-firm-booking",
+      "personal-ai-agent",
+      "ftm-sms-followup",
+      "voicebridge",
+      "yuktha-wellness",
+      "mediconnect-v3",
+      "jwalker-knowledge-assistant",
+      "client-call-recorder",
+      "ftm-social-media",
+      "praxisforge-ai",
+      "ftm-seo-automation",
+      "synqharbor-ai",
+      "wordpress-incident-response",
+      "vericommerce-ai",
+      "groza-accessibility",
+      "fleetwright",
+      "playwright-cline-integration",
+      "agentic-environment",
+      "adrevora-ai",
+      "healthcode-analysis",
+      "equipcert",
+      "chronos",
+      "regenai-shopify",
+      "everyday-dental-surgery",
+      "plumbing-website-previews",
+      "project-video-studio",
+      "rag-production-stack",
+      "self-hosted-email-infrastructure",
+      "secure-hybrid-ai-hub",
+      "vitalprobe",
+      "email-finder",
+      "kindred-grove",
+    ] as readonly string[],
+    // Cards shown on the home page before the full project index.
+    homeCards: 24,
+    glow: ["mehz-solution", "zahidul-portfolio", "local-business-directory", "ftm-law-firm-booking", "ftm-sms-followup", "yuktha-wellness", "mediconnect-v3"] as readonly string[],
   },
   identity: portfolioConfig.personal,
   // Square crops of CV/profile/contra/assets/portrait.jpg (same photo as the favicon).
@@ -1116,3 +1203,9 @@ export const studioConfig = {
     durationSeconds: 42,
   },
 } as const;
+
+const orderRank = new Map(studioConfig.spotlight.order.map((id, index) => [id, index]));
+/** Every project in the one published order; anything unlisted goes last, in config order. */
+export const orderedProjects: StudioProject[] = [...studioProjects].sort(
+  (a, b) => (orderRank.get(a.id) ?? orderRank.size) - (orderRank.get(b.id) ?? orderRank.size),
+);

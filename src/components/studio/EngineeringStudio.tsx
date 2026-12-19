@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import {
   studioConfig as config,
-  studioProjects,
+  orderedProjects,
   projectResources,
   type StudioProject,
 } from "@/config/studio.config";
@@ -150,16 +150,9 @@ export function StudioNavigation({ base = "" }: { base?: string }) {
 const isSpotlight = (project: StudioProject) =>
   config.spotlight.glow.includes(project.id);
 
-const bySpotlight = (projects: StudioProject[]) => {
-  const rank = (project: StudioProject) => {
-    const index = config.spotlight.order.indexOf(project.id);
-    return index === -1 ? config.spotlight.order.length : index;
-  };
-  return projects
-    .map((project, index) => ({ project, index }))
-    .sort((a, b) => rank(a.project) - rank(b.project) || a.index - b.index)
-    .map(({ project }) => project);
-};
+const homeCardIds = new Set(
+  orderedProjects.slice(0, config.spotlight.homeCards).map((project) => project.id),
+);
 
 // 720px variants come from scripts/make_web_images.py; originals stay the large source.
 const cardVariant = (image: string) => image.replace(/\.(webp|png)$/, "-720.webp");
@@ -487,21 +480,16 @@ function WorkSection({
   );
   const [indexOpen, setIndexOpen] = useState(false);
   const clientView = filter === config.labels.clientFilter;
-  const matches = bySpotlight(
-    studioProjects.filter((project) =>
-      filter === config.labels.filters[0]
-        ? true
-        : clientView
-          ? projectEvidence[project.id]?.engagement.type === "Client project"
-          : project.category === filter,
-    ),
+  const matches = orderedProjects.filter((project) =>
+    filter === config.labels.filters[0]
+      ? true
+      : clientView
+        ? projectEvidence[project.id]?.engagement.type === "Client project"
+        : project.category === filter,
   );
   const featured = clientView
     ? matches
-    : matches.filter(
-        (project) =>
-          project.featured || config.spotlight.order.includes(project.id),
-      );
+    : matches.filter((project) => homeCardIds.has(project.id));
   return (
     <section id="projects" className="studio-section studio-shell">
       <Reveal className="studio-section-heading">

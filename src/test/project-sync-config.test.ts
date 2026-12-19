@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { privateName } from "./private-names";
 import { portfolioConfig } from "@/config/portfolio.config";
-import { studioProjects, projectResources } from "@/config/studio.config";
+import { studioConfig, studioProjects, projectResources } from "@/config/studio.config";
 import { projectEvidence } from "@/config/project-evidence.config";
 
 const root = resolve(__dirname, "../..");
@@ -46,7 +47,17 @@ describe("project synchronization contract", () => {
     expect(read("public/docs/ftm-law-firm-booking-technical-overview.pdf").startsWith("%PDF-")).toBe(true);
     expect(projectResources("ftm-law-firm-booking").liveUrl).toBeUndefined();
     const publicText = JSON.stringify([project, projectEvidence["ftm-law-firm-booking"]]);
-    expect(publicText).not.toMatch(/uilawyers|ui lawyers/i);
+    expect(publicText).not.toMatch(privateName("lawFirm"));
+  });
+
+  it("publishes the directory without naming the client or claiming live payments", () => {
+    const id = "local-business-directory";
+    const project = studioProjects.find(item => item.id === id);
+    expect(projectEvidence[id].engagement).toMatchObject({ type: "Client project", client: "Name withheld" });
+    expect(project?.detail).toContain("payments are verified in Stripe's test mode so far");
+    expect(projectResources(id)).toEqual({ links: [], liveUrl: undefined });
+    expect(JSON.stringify([project, projectEvidence[id], studioConfig.projectHighlights[id]]))
+      .not.toMatch(privateName("directory"));
   });
 
   it("points every MehZ Solution link at its own domain", () => {

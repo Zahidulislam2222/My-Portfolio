@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import componentSource from "../components/studio/EngineeringStudio.tsx?raw";
+import { privateName } from "./private-names";
 import { portfolioConfig } from "../config/portfolio.config";
 import { projectEvidence } from "../config/project-evidence.config";
 import {
   studioConfig,
   studioProjects,
+  orderedProjects,
   projectResources,
 } from "../config/studio.config";
 
@@ -26,9 +28,9 @@ describe("engineering studio content contract", () => {
       if (project.imageKind !== "screenshot") expect(project.imageAlt, project.id).toBeTruthy();
     }
   });
-  it("points every spotlight id at a real project", () => {
-    const ids = new Set(studioProjects.map((project) => project.id));
-    for (const id of [...studioConfig.spotlight.order, ...studioConfig.spotlight.glow]) expect(ids.has(id), id).toBe(true);
+  it("lists every project exactly once in the published order", () => {
+    expect([...studioConfig.spotlight.order].sort()).toEqual(studioProjects.map((project) => project.id).sort());
+    expect(orderedProjects.map((project) => project.id)).toEqual(studioConfig.spotlight.order);
     for (const id of studioConfig.spotlight.glow) expect(studioConfig.spotlight.order, id).toContain(id);
   });
   it("keeps all six contact methods configured with the correct protocols", () => {
@@ -52,7 +54,7 @@ describe("engineering studio content contract", () => {
     // The direct-client review names neither the client nor the business (owner rule).
     const direct = studioConfig.reviews.filter(review => !review.upwork);
     expect(direct).toHaveLength(1);
-    expect(JSON.stringify(direct[0])).not.toMatch(/sonia|unified|uilawyers/i);
+    expect(JSON.stringify(direct[0])).not.toMatch(privateName("directClient"));
     expect(direct[0].tags.length).toBeGreaterThan(0);
     // The hero quote stays the flagged Upwork review wherever it sits in the list.
     expect(studioConfig.reviews.filter(review => review.heroProof)).toHaveLength(1);
@@ -144,7 +146,7 @@ describe("engineering studio content contract", () => {
     expect(voicebridge?.detail).toContain("The Vapi path, phone numbers");
     expect(voicebridge?.detail).toContain("clearly labelled test voice");
     expect(voicebridge?.detail).toContain("not a reliability or capacity measurement");
-    expect(voicebridge?.detail).toContain("backup replay remain open");
+    expect(voicebridge?.detail).toContain("7 of 8 is still below the 90% target");
     expect(projectResources("voicebridge").liveUrl).toBe("https://voicebridge.zahidul-islam.com/");
     const fleetwright = studioProjects.find((project) => project.id === "fleetwright");
     expect(fleetwright?.status).toContain("signed and verified file by file");
@@ -167,13 +169,16 @@ describe("engineering studio content contract", () => {
     const commerce = studioProjects.find(project => project.id === "vericommerce-ai");
     const praxis = studioProjects.find(project => project.id === "praxisforge-ai");
     expect(commerce?.featured).toBe(true);
-    expect(commerce?.detail).toMatch(/Shopify access is read-products-only/);
-    expect(commerce?.detail).toMatch(/release 03 was stopped before promotion/);
-    expect(commerce?.detail).toMatch(/Shopify publishing and model training remain roadmap work/);
+    expect(commerce?.detail).toMatch(/published to one Shopify development store/);
+    expect(commerce?.detail).toMatch(/none of the trained models is served yet/);
+    expect(commerce?.detail).toMatch(/12 of 16 with one critical answer/);
+    expect(commerce?.detail).toMatch(/currently paused by the kill switch/);
+    const health = studioProjects.find(({ id }) => id === "healthcode-analysis");
+    expect(health?.detail).toMatch(/recognised 21 of 30 emergencies/);
     expect(commerce?.detail).toMatch(/future targets, not measurements/);
     expect(praxis?.featured).toBe(true);
-    expect(praxis?.detail).toMatch(/one successful workflow, not a statistical reliability benchmark/);
-    expect(praxis?.detail).toMatch(/email delivery and third-party CRM updates are not enabled/);
+    expect(praxis?.detail).toMatch(/Two targets were missed/);
+    expect(praxis?.detail).toMatch(/limited to accounts and recipients I control/);
     for (const [id, host, repo] of [
       ["vericommerce-ai", "vericommerce", "VeriCommerce-AI"],
       ["praxisforge-ai", "praxisforge", "PraxisForge-AI"],
@@ -218,7 +223,7 @@ describe("engineering studio content contract", () => {
   });
 
   it("keeps featured-card highlights consistent with the current release counts", () => {
-    for (const [id, counts] of [["voicebridge", ["258"]], ["fleetwright", ["147 of 147"]]] as const) {
+    for (const [id, counts] of [["voicebridge", ["312", "116"]], ["fleetwright", ["147 of 147"]]] as const) {
       const detail = studioProjects.find(project => project.id === id)?.detail;
       for (const count of counts) {
         expect(detail).toContain(count);

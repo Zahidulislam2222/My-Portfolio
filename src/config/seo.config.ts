@@ -1,5 +1,5 @@
 import { portfolioConfig } from "./portfolio.config";
-import { studioConfig, studioProjects, type StudioProject } from "./studio.config";
+import { studioConfig, orderedProjects, type StudioProject } from "./studio.config";
 import { projectEvidence } from "./project-evidence.config";
 
 // One owner for every crawlable page: its path, head tags and structured data.
@@ -184,8 +184,8 @@ export function workMeta(): PageMeta {
         author: { "@id": personId },
         mainEntity: {
           "@type": "ItemList",
-          numberOfItems: studioProjects.length,
-          itemListElement: studioProjects.map((project, index) => ({
+          numberOfItems: orderedProjects.length,
+          itemListElement: orderedProjects.map((project, index) => ({
             "@type": "ListItem",
             position: index + 1,
             url: absoluteUrl(projectPath(project)),
@@ -259,5 +259,5 @@ export function notFoundMeta(): PageMeta {
 
 /** Every page written to static HTML at build time, in sitemap order. */
 export function prerenderPages(): PageMeta[] {
-  return [homeMeta(), workMeta(), ...studioProjects.map(projectMeta), notFoundMeta()];
+  return [homeMeta(), workMeta(), ...orderedProjects.map(projectMeta), notFoundMeta()];
 }

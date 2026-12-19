@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { studioConfig as config, studioProjects } from "@/config/studio.config";
+import { studioConfig as config, orderedProjects } from "@/config/studio.config";
 import { projectEvidence } from "@/config/project-evidence.config";
 import { projectMeta, projectPath, seo } from "@/config/seo.config";
 import {
@@ -28,14 +28,14 @@ export function Breadcrumbs({ items }: { items: { name: string; href?: string }[
 
 const CaseStudy = () => {
   const { id } = useParams();
-  const index = studioProjects.findIndex((project) => project.id === id);
-  const project = studioProjects[index];
+  const index = orderedProjects.findIndex((project) => project.id === id);
+  const project = orderedProjects[index];
   useEffect(() => {
     if (project) document.title = projectMeta(project).title;
   }, [project]);
   if (!project) return <NotFound />;
-  const previous = studioProjects[(index - 1 + studioProjects.length) % studioProjects.length];
-  const next = studioProjects[(index + 1) % studioProjects.length];
+  const previous = orderedProjects[(index - 1 + orderedProjects.length) % orderedProjects.length];
+  const next = orderedProjects[(index + 1) % orderedProjects.length];
   const client = projectEvidence[project.id]?.engagement.client;
   return (
     <div className="engineering-studio" id="top">
