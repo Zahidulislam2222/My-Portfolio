@@ -55,7 +55,7 @@ export const portfolioConfig = {
     linkedin: "https://www.linkedin.com/in/zahidul-islam-developer/", 
     twitter: "https://x.com/MdZahid67023693", 
     youtube: "https://www.youtube.com/@FromZahidsKnowledgeofficial",
-    facebook: "https://www.facebook.com/zahidulislam2222/",
+    facebook: "https://www.facebook.com/fromzahidsknowledge",
     instagram: "https://www.instagram.com/zahidul_islam2222/",
     tiktok: "https://www.tiktok.com/@zahidul_islam2222",
     reddit: "https://www.reddit.com/user/zahidulislam2222/",
