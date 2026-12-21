@@ -605,6 +605,51 @@ COVERS["plumbing-website-previews-cover"] = page(
 )
 
 
+# 12. Business Connector (own build; sample customer, wording from the live approval page) ----
+COVERS["business-connector-cover"] = page(
+    "#5fd6a8", "#0f5a4540", "AI INSIDE BUSINESS TOOLS", "Business<br>Connector",
+    "Ask Claude about your customers, bookings and payments. You approve every change.",
+    ["HubSpot, Google Calendar, Stripe", "Nothing changes before you say yes", "Every step is on one list"],
+    f"""
+<div class="win" style="left:0;top:0;width:430px;height:352px">
+  <div class="bar"><b></b><b></b><b></b><span>Claude</span></div>
+  <div class="pad">
+    <div class="msg me">What is on my calendar tomorrow?</div>
+    <div class="msg ai">Nothing is booked tomorrow.</div>
+    <div class="msg me">Book Rahim for Tuesday at 3.</div>
+    <div class="msg ai">I sent a request.</div>
+  </div>
+</div>
+<div class="ask">
+  <h2>Add a booking?</h2><div class="wait">Waiting for the owner</div>
+  <dl><dt>When</dt><dd>Tuesday 22 December, 3:00 PM</dd><dt>Customer</dt><dd>Rahim Uddin</dd><dt>Message to customer</dt><dd>None is sent</dd></dl>
+  <div class="btns"><span class="yes">Yes, do it</span><span class="no">No, refuse</span></div>
+</div>
+<div class="win" style="left:0;top:588px;width:470px;height:180px">
+  <div class="bar"><span style="margin:0">Everything that happened</span></div>
+  <div class="pad act">
+    <div><span>Claude asked to add a booking</span><span class="pill warn">Waiting</span></div>
+    <div><span>You approved it</span><span class="pill ok">✓ Done once</span></div>
+  </div>
+</div>
+{node(510, 624, "1", "Claude asks", True)}
+{node(510, 694, "2", "You decide", True)}
+""",
+    """
+.msg{padding:11px 15px;border-radius:14px;font-size:15.5px;line-height:1.4;width:fit-content;max-width:88%;margin-top:12px}
+.msg:first-child{margin-top:0}
+.msg.me{margin-left:auto;background:#1c3a30;color:#e8f6ef}.msg.ai{background:#1b2320;color:#dfe8e2}
+.ask{position:absolute;left:170px;top:232px;width:570px;padding:28px 32px 30px;border-radius:18px;background:#fff;color:#14231d;border-top:8px solid #0d5e49;box-shadow:0 0 70px #5fd6a83d,0 50px 100px #000d}
+.ask h2{font-size:33px;letter-spacing:-.03em}.wait{margin-top:7px;font-size:16px;font-weight:600;color:#7a4a00}
+.ask dl{display:grid;grid-template-columns:auto 1fr;gap:9px 24px;margin-top:18px;font-size:16.5px}
+.ask dt{color:#4a5f56}.ask dd{font-weight:600}
+.btns{display:flex;gap:14px;margin-top:22px}.btns span{padding:12px 24px;border-radius:10px;font-size:17px;font-weight:700;border:2px solid #0d5e49}
+.yes{background:#0d5e49;color:#fff}.btns .no{border-color:#84958d;color:#14231d}
+.act{display:grid;gap:14px;font-size:15.5px;color:#dfe8e2}.act div{display:flex;justify-content:space-between;align-items:center}
+""",
+)
+
+
 def main(only=None):
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome")

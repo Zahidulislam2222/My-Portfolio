@@ -881,6 +881,33 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       "file": "client-call-recorder-technical-overview.pdf"
     }
   },
+  "business-connector": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "My own build for MehZ Solution. Claude, HubSpot, Google Calendar and Stripe belong to their companies; the connector, approval page, activity list, tests and documents are mine. It runs with test accounts, and no customer uses it yet."
+    },
+    "challenges": [
+      {
+        "problem": "The answer from a calendar or customer tool can get lost, and sending the change again could book the same visit twice.",
+        "fix": "The app saves that it is sending before anything leaves the server. After a lost answer it reads the other tool to see what happened and never sends blindly again.",
+        "result": "Tests with lost answers end with one booking or one customer, never two, and in live use each approved change was made once."
+      },
+      {
+        "problem": "An independent AI reviewer removed nine safety rules one by one, and the test suite still passed.",
+        "fix": "Wrote a separate test for each rule that goes around the normal page flow, and watched each test fail before trusting it.",
+        "result": "20 rules and fixes were then removed one at a time, and all 20 removals were caught."
+      },
+      {
+        "problem": "Ten owner pages opened at the same moment made the whole app answer with errors.",
+        "fix": "Each page held one database connection while it waited for a second. The first one now goes back before the page does its own work.",
+        "result": "40 pages opened together all load, and slow approvals no longer delay another owner."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 21, 2026 (PDF)",
+      "file": "business-connector-technical-overview.pdf"
+    }
+  },
   "local-business-directory": {
     "engagement": {
       "type": "Client project",

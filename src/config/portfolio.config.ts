@@ -41,7 +41,7 @@ export const portfolioConfig = {
      📊 STATISTICS (Animated Counters)
      ======================================== */
   stats: [
-    { label: "Selected Projects", value: 35, suffix: "" },
+    { label: "Selected Projects", value: 36, suffix: "" },
     { label: "VoiceBridge Backend Tests", value: 312, suffix: "" },
     { label: "Kindred Browser Passes", value: 55, suffix: "" },
     { label: "RegenAI Sample Products", value: 6, suffix: "" }
@@ -1268,6 +1268,35 @@ export const portfolioConfig = {
     },
     "githubUrl": "https://github.com/Zahidulislam2222/client-call-recorder",
     "pdfUrl": "/docs/client-call-recorder-technical-overview.pdf"
+  },
+  {
+    "id": "business-connector",
+    "title": "Business Connector: Ask Claude About Your Business",
+    "category": [
+      "ai-ml",
+      "automation"
+    ],
+    "description": "Lets a business owner ask Claude about their own customers, bookings and payments, and approve every change on a separate page before it happens.",
+    "fullDescription": "My own build for MehZ Solution. A small business keeps customers in one tool, bookings in another and payments in a third, so a simple question means opening several pages. Business Connector lets the owner ask Claude instead. Claude reads HubSpot, Google Calendar and Stripe with the access the owner gave it. When it wants to add a booking, cancel one or add a customer, it can only send a request: the signed-in owner sees the exact change on a separate page and chooses yes or no. An approval link works once and ends after 30 minutes, and the app checks the calendar again before it books. If the answer from the other tool gets lost, the app looks at what happened instead of sending the change twice. Text inside a customer note is passed on as information, never as an order, and every question, request and decision is on one activity list. No tool can move money or message a customer. On December 21, 2026 I used it from my own Claude on the live site: Claude read the calendar and the Stripe test account, asked to add a customer and to book a visit, I approved both, and each was made exactly once. 86 automated tests pass against a real PostgreSQL database, 20 safety rules and fixes were removed one at a time and every removal was caught, and 48 page views had no automated WCAG 2.2 AA finding. It is a pilot by invitation that accepts Stripe test keys only, and no customer uses it yet. The Stripe test account had no unpaid invoice, so a real unpaid list is covered by automated tests only, and backups are not copied off the server yet.",
+    "thumbnail": "/studio/business-connector-cover.webp",
+    "technologies": [
+      "Python / Django",
+      "PostgreSQL",
+      "Model Context Protocol",
+      "HubSpot / Google Calendar / Stripe",
+      "Docker"
+    ],
+    "achievements": [
+      "Used from Claude on the live site December 21, 2026; each approved change made exactly once",
+      "86 automated tests pass · public repository and technical overview"
+    ],
+    "featured": true,
+    "metrics": {
+      "delivery": "Live pilot with test accounts, December 21 · 86 tests pass"
+    },
+    "liveUrl": "https://connect.mehzsolution.com/",
+    "githubUrl": "https://github.com/Zahidulislam2222/business-connector",
+    "pdfUrl": "/docs/business-connector-technical-overview.pdf"
   },
   {
     "id": "plumbing-website-previews",

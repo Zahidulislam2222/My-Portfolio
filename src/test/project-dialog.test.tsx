@@ -31,14 +31,15 @@ const openProject = (name: string) => {
 };
 
 describe("project dialog", () => {
-  it("opens with MehZ Solution, the portfolio, the directory and the law firm, with every glowing spotlight in the top ten", () => {
+  it("opens with MehZ Solution, the portfolio, the connector, the directory and the law firm, with every glowing spotlight in the top ten", () => {
     render(<EngineeringStudio />);
     const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     expect(names[0]).toBe("MehZ Solution");
     expect(names[1]).toBe("Engineering Portfolio");
-    expect(names[2]).toBe("Local Business Directory");
-    expect(names[3]).toBe("Law Firm Speed, CRM & Booking");
+    expect(names[2]).toBe("Business Connector");
+    expect(names[3]).toBe("Local Business Directory");
+    expect(names[4]).toBe("Law Firm Speed, CRM & Booking");
     for (const id of studioConfig.spotlight.glow) {
       const name = studioProjects.find((project) => project.id === id)!.name;
       const index = names.indexOf(name);
@@ -50,17 +51,17 @@ describe("project dialog", () => {
     expect(document.querySelectorAll("#projects .studio-project-grid .is-spotlight")).toHaveLength(studioConfig.spotlight.glow.length);
   });
 
-  it("alternates one independent build and one client project after the first four until client work runs out", () => {
+  it("alternates one independent build and one client project after the first five until client work runs out", () => {
     render(<EngineeringStudio />);
     const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
-    // Owner decision, December 20, 2026: strict alternation, with no placed exceptions.
+    // Owner decisions, December 20 and 21, 2026: five fixed places, then strict alternation.
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
     const type = (name: string | null | undefined) =>
       projectEvidence[studioProjects.find((project) => project.name === name)!.id].engagement.type;
-    const rest = names.slice(4).map(type);
+    const rest = names.slice(5).map(type);
     const clientsLeft = rest.filter((t) => t === "Client project").length;
     const paired = rest.slice(0, clientsLeft * 2);
-    paired.forEach((t, i) => expect(t, `${i + 5}: ${names[i + 4]}`).toBe(i % 2 === 0 ? "Independent build" : "Client project"));
+    paired.forEach((t, i) => expect(t, `${i + 6}: ${names[i + 5]}`).toBe(i % 2 === 0 ? "Independent build" : "Client project"));
   });
 
   it("shows the same order in the home cards and the full index", () => {

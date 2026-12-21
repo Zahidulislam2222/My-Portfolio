@@ -70,6 +70,28 @@ export const studioProjects = z.array(projectSchema).parse([
     "imageAlt": "Portfolio website work section with spotlight project cards"
   },
   {
+    "id": "business-connector",
+    "name": "Business Connector",
+    "category": "AI & Agents",
+    "domain": "AI INSIDE BUSINESS TOOLS",
+    "summary": "Lets a business owner ask Claude about their own customers, bookings and payments, and approve every change on a separate page before it happens.",
+    "status": "Live pilot with test accounts, December 21 · 86 tests pass",
+    "detail": "My own build for MehZ Solution. A small business keeps customers in one tool, bookings in another and payments in a third, so a simple question means opening several pages. Business Connector lets the owner ask Claude instead. Claude reads HubSpot, Google Calendar and Stripe with the access the owner gave it. When it wants to add a booking, cancel one or add a customer, it can only send a request: the signed-in owner sees the exact change on a separate page and chooses yes or no. An approval link works once and ends after 30 minutes, and the app checks the calendar again before it books. If the answer from the other tool gets lost, the app looks at what happened instead of sending the change twice. Text inside a customer note is passed on as information, never as an order, and every question, request and decision is on one activity list. No tool can move money or message a customer. On December 21, 2026 I used it from my own Claude on the live site: Claude read the calendar and the Stripe test account, asked to add a customer and to book a visit, I approved both, and each was made exactly once. 86 automated tests pass against a real PostgreSQL database, 20 safety rules and fixes were removed one at a time and every removal was caught, and 48 page views had no automated WCAG 2.2 AA finding. It is a pilot by invitation that accepts Stripe test keys only, and no customer uses it yet. The Stripe test account had no unpaid invoice, so a real unpaid list is covered by automated tests only, and backups are not copied off the server yet.",
+    "stack": [
+      "Python / Django",
+      "PostgreSQL",
+      "Model Context Protocol",
+      "HubSpot / Google Calendar / Stripe",
+      "Docker"
+    ],
+    "visual": "network",
+    "featured": true,
+    "evidence": "Public technical overview, source code and live use from Claude, December 21, 2026; limits stated above",
+    "image": "/studio/business-connector-cover.webp",
+    "imageKind": "illustration",
+    "imageAlt": "Illustration of Business Connector: a question to Claude, the approval page with the exact booking, and the activity list that records each step"
+  },
+  {
     "id": "ftm-law-firm-booking",
     "name": "Law Firm Speed, CRM & Booking",
     "category": "Web & Commerce",
@@ -844,6 +866,7 @@ export const studioConfig = {
   reviewUrl: portfolioConfig.upworkProfileUrl,
   commitments: portfolioConfig.ethicalCommitment.items,
   projectHighlights: {
+    "business-connector": "Used live from Claude: one customer and one booking, each approved by the owner and made exactly once.",
     "local-business-directory": "One price request fully delivered in 11.5 seconds; with 20,000 businesses loaded, public pages went from 277 to 2,357 a second on one development PC.",
     "plumbing-website-previews": "Facts-only preview sites: no third-party requests on load, and a first visit cut from 528 KB to 218 KB.",
     "healthcode-analysis": "A site guide that refuses medical advice and always shows emergency numbers; 8 of 8 injection attempts handled.",
@@ -891,6 +914,7 @@ export const studioConfig = {
     order: [
       "mehz-solution",
       "zahidul-portfolio",
+      "business-connector",
       "local-business-directory",
       "ftm-law-firm-booking",
       "personal-ai-agent",
@@ -927,7 +951,7 @@ export const studioConfig = {
     ] as readonly string[],
     // Cards shown on the home page before the full project index.
     homeCards: 24,
-    glow: ["mehz-solution", "zahidul-portfolio", "local-business-directory", "ftm-law-firm-booking", "ftm-sms-followup", "yuktha-wellness", "mediconnect-v3"] as readonly string[],
+    glow: ["mehz-solution", "zahidul-portfolio", "business-connector", "local-business-directory", "ftm-law-firm-booking", "ftm-sms-followup", "yuktha-wellness", "mediconnect-v3"] as readonly string[],
   },
   identity: portfolioConfig.personal,
   // Square crops of CV/profile/contra/assets/portrait.jpg (same photo as the favicon).

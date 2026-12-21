@@ -60,6 +60,18 @@ describe("project synchronization contract", () => {
       .not.toMatch(privateName("directory"));
   });
 
+  it("publishes the business connector third, as an own build with its limits stated", () => {
+    const id = "business-connector";
+    const project = studioProjects.find(item => item.id === id);
+    expect(studioConfig.spotlight.order.indexOf(id)).toBe(2);
+    expect(projectEvidence[id].engagement.type).toBe("Independent build");
+    expect(project?.status).toContain("test accounts");
+    expect(project?.detail).toContain("no customer uses it yet");
+    expect(project?.detail).toContain("Stripe test keys only");
+    expect(projectResources(id).liveUrl).toBe("https://connect.mehzsolution.com/");
+    expect(projectResources(id).links).toContainEqual({ label: "Source code", url: "https://github.com/Zahidulislam2222/business-connector" });
+  });
+
   it("points every MehZ Solution link at its own domain", () => {
     expect(portfolioConfig.agency.website).toBe("https://mehzsolution.com/");
     expect(projectResources("mehz-solution").liveUrl).toBe("https://mehzsolution.com/");
