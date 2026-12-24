@@ -74,19 +74,19 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "Business Connector",
     "category": "AI & Agents",
     "domain": "AI INSIDE BUSINESS TOOLS",
-    "summary": "Lets a business owner ask Claude about their own customers, bookings and payments, and approve every change on a separate page before it happens.",
-    "status": "Live pilot with test accounts, December 21 · 86 tests pass",
-    "detail": "My own build for MehZ Solution. A small business keeps customers in one tool, bookings in another and payments in a third, so a simple question means opening several pages. Business Connector lets the owner ask Claude instead. Claude reads HubSpot, Google Calendar and Stripe with the access the owner gave it. When it wants to add a booking, cancel one or add a customer, it can only send a request: the signed-in owner sees the exact change on a separate page and chooses yes or no. An approval link works once and ends after 30 minutes, and the app checks the calendar again before it books. If the answer from the other tool gets lost, the app looks at what happened instead of sending the change twice. Text inside a customer note is passed on as information, never as an order, and every question, request and decision is on one activity list. No tool can move money or message a customer. On December 21, 2026 I used it from my own Claude on the live site: Claude read the calendar and the Stripe test account, asked to add a customer and to book a visit, I approved both, and each was made exactly once. 86 automated tests pass against a real PostgreSQL database, 20 safety rules and fixes were removed one at a time and every removal was caught, and 48 page views had no automated WCAG 2.2 AA finding. It is a pilot by invitation that accepts Stripe test keys only, and no customer uses it yet. The Stripe test account had no unpaid invoice, so a real unpaid list is covered by automated tests only, and backups are not copied off the server yet.",
+    "summary": "Lets a business owner ask Claude about customers, bookings and payments, and turn a spoken job note into a quote or invoice. The owner approves every change.",
+    "status": "Live pilot with test accounts · December 23, 676 tests pass",
+    "detail": "My own build for MehZ Solution. A small business keeps customers in one tool, bookings in another and payments in a third, so a simple question means opening several pages. Business Connector lets the owner ask Claude instead. Claude reads HubSpot, Google Calendar and Stripe with the access the owner gave it. When it wants to add a booking, cancel one or add a customer, it can only send a request: the signed-in owner sees the exact change on a separate page and chooses yes or no. Each approved change is made once, even if the answer from the other tool gets lost. On December 21, 2026 I used it from my own Claude on the live site: it asked to add a customer and to book a visit, I approved both, and each was made exactly once. Since December 23 it also handles the paperwork after a job. The owner speaks or types a note, AI turns it into a draft, and ordinary code adds the owner's own prices and tax. Issuing a quote or invoice needs the screen lock or Windows Hello, and an issued document cannot be edited afterwards. The Android and Windows apps save notes without signal and send them later. That day one full job ran on the live server with made-up data, on a PC and a phone emulator: a typed note became a quote and then an invoice over £175.00. In tests with made-up written notes, the AI found 99.7% of the expected lines and no wrong item. 676 automated tests pass: 293 for the server, 146 for Android and 237 for Windows. It is a pilot by invitation that accepts Stripe test keys only, and no customer uses it yet. The apps are not in a store and have not been tried on a real phone, and backups are not copied off the server yet.",
     "stack": [
       "Python / Django",
       "PostgreSQL",
       "Model Context Protocol",
       "HubSpot / Google Calendar / Stripe",
-      "Docker"
+      "Kotlin / C#"
     ],
     "visual": "network",
     "featured": true,
-    "evidence": "Public technical overview, source code and live use from Claude, December 21, 2026; limits stated above",
+    "evidence": "Public technical overview, source code and live use, December 21 to 23, 2026; limits stated above",
     "image": "/studio/business-connector-cover.webp",
     "imageKind": "illustration",
     "imageAlt": "Illustration of Business Connector: a question to Claude, the approval page with the exact booking, and the activity list that records each step"
@@ -181,18 +181,19 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "RegenAI / Shopify Support Studio",
     "category": "Web & Commerce",
     "domain": "HEADLESS WELLNESS COMMERCE",
-    "summary": "A Shopify-backed Hydrogen storefront and an assistant with versioned human-reviewed decisions.",
-    "status": "Deployed storefront and support studio · ordering closed",
-    "detail": "A Shopify-backed Hydrogen storefront with six sample products and a deployed Python Support Studio. Contextual chat, encrypted preferences, image understanding, bounded web retrieval and versioned human approvals support ticket recommendations. The October 8 release recorded 86 Python tests, 184 JavaScript tests with one existing skip, six workflow regressions and 17 public HTTP checks. October 14 read-only probes found storefront, studio and cart responding; they did not renew Shopify/Gmail grants or replay a full journey. Ordering, customer sign-in, external refunds and outbound email remain closed. Real action receipts and client handoff remain open.",
+    "summary": "A Shopify storefront with 3D products, an AI support assistant that prepares replies and refunds for a person to approve, and a merchant app with checkout safety rules.",
+    "status": "Storefront and support assistant live · ordering not open yet",
+    "detail": "My own build: a store in three parts that work as one. The storefront, made with Shopify Hydrogen, has interactive 3D products, comparison, a product finder and a journal. The support assistant answers from the store's own catalog and rules, can look at a photo of a damaged item, and prepares a reply or a refund. A person approves the exact amount and text. One approval allows exactly one refund and one reply, and an unclear result is held for a person, never repeated. On December 11, 2026 this ran on a test order: one refund of $149.00 in Shopify's test mode and one email reply, and a second approval was refused. The merchant app was installed and uninstalled for real on a staging server, and its two safety rules were proven inside Shopify's checkout. 584 automated tests pass in the three main parts, and all nine steps of the shopping journey pass with the NVDA screen reader, run by a script. Going back to the previous version took 45 seconds on the live site, and the assistant's data is copied every 15 minutes. On a simulated phone, Lighthouse gives the catalog 95 of 100 and the 3D home page 57 to 58. Ordering is not open yet: the six products are original designs that still need production, and refunds and email replies are switched off on the live site.",
     "stack": [
-      "Hydrogen",
-      "Python",
-      "Shopify",
-      "AI support"
+      "Shopify Hydrogen",
+      "Python / FastAPI",
+      "Claude",
+      "Three.js",
+      "Rust / WebAssembly"
     ],
     "visual": "network",
     "featured": true,
-    "evidence": "Source review October 14, 2026; verification dates and open gates stated above",
+    "evidence": "Public technical overview and source code, December 22, 2026; limits stated above",
     "image": "/studio/regenai-shopify-cover.webp",
     "imageKind": "screenshot",
     "imageAlt": "RegenAI public wellness storefront"
@@ -401,7 +402,7 @@ export const studioProjects = z.array(projectSchema).parse([
     "domain": "CONNECTED HEALTHCARE",
     "summary": "Connected-care website, regional services and preserved CMS content with separate clinical gates.",
     "status": "Website and CMS deployed · 676 unit and 77 browser tests",
-    "detail": "A connected-care project spanning a React website, Strapi CMS, regional backend services, document processing and a separate knowledge stack. The recorded public website release passed 676 unit tests and 77 browser cases with 43 matching local/live files. CMS verification preserved five original articles, all 51 ordered paragraphs and three cover images; two legacy covers remain unavailable. The processor recorded 98 local tests, while live knowledge-stack activation failed before model generation or grounded retrieval was verified. Today’s local checkpoint resumes engineering with changes not yet deployed; phases 3–8, privacy verification and clinical acceptance remain open.",
+    "detail": "A connected-care project spanning a React website, Strapi CMS, regional backend services, document processing and a separate knowledge stack. The recorded public website release passed 676 unit tests and 77 browser cases with 43 matching local/live files. CMS verification preserved five original articles, all 51 ordered paragraphs and three cover images; two legacy covers remain unavailable. The processor recorded 98 local tests, while live knowledge-stack activation failed before model generation or grounded retrieval was verified. Engineering continues, with changes not yet deployed; phases 3–8, privacy verification and clinical acceptance remain open.",
     "stack": [
       "React",
       "Multi-cloud",
@@ -455,17 +456,18 @@ export const studioProjects = z.array(projectSchema).parse([
     "name": "Kindred Grove",
     "category": "Web & Commerce",
     "domain": "SHOPIFY STOREFRONT",
-    "summary": "An independent Shopify storefront build with careful cart and consent engineering.",
-    "status": "Published Shopify storefront · password protected",
-    "detail": "An independent build, not client work: a premium pantry storefront made with Shopify Liquid, CSS and vanilla JavaScript Web Components. The published cinematic design includes a cart drawer, pantry quiz, consent controls and seven native content pages. The October 8 overview records 55 browser passes, three catalog-dependent skips and matching hashes for all 154 shipping files. Shopify development-store policy requires a shared visitor password and prevents real transactions or commercial transfer. Source is published on a review branch; approving review for main remains outstanding.",
+    "summary": "A Shopify storefront with a film-led homepage, careful cart and consent engineering, and a read-only AI shopping assistant in testing.",
+    "status": "Published Shopify storefront · December 22 release, password protected",
+    "detail": "An independent build, not client work: a premium pantry storefront made with Shopify Liquid, CSS and vanilla JavaScript Web Components, with a film-led homepage, a cart drawer, a pantry quiz, consent controls and seven native content pages. The December 22 release made it faster. On a simulated slow phone the first picture of the homepage film arrives after 4.4 seconds instead of 32.4, and the largest paint fell from 4.18 to 2.44 seconds. Shoppers get a clear message when Shopify refuses an item, and the newest gift note is saved even while the cart is busy. Beside the store there is a read-only AI shopping assistant. It answers questions about products and store pages with Shopify's own prices, says that it is AI, and cannot change a cart or an order. All 27 fixed test questions met the bar. It is deployed for testing and not shown to visitors yet. 313 automated tests pass and all 158 published files match the reviewed release. An automatic check from outside runs several times a day and sends an email when the store stops answering, and restoring an earlier release was rehearsed twice on an unpublished theme, about 20 seconds of machine time each. Shopify's development-store rules require a shared visitor password and prevent real orders or a transfer to a client.",
     "stack": [
       "Shopify",
       "Liquid",
-      "Web Components"
+      "Web Components",
+      "Claude"
     ],
     "visual": "network",
     "featured": false,
-    "evidence": "Project status document, October 8, 2026",
+    "evidence": "Project status document and public source code, December 22, 2026; limits stated above",
     "image": "/studio/kindred-grove-cover.webp",
     "imageKind": "screenshot",
     "imageAlt": "Kindred Grove development storefront screenshot; anonymous public access remains password-gated"
@@ -735,7 +737,7 @@ export const studioProjects = z.array(projectSchema).parse([
     "domain": "DIRECTORY PLATFORM, PAYMENTS & CRM",
     "summary": "A custom business directory for a US marketing company: public search, owner dashboards, yearly packages, a staff office and the client's CRM, working as one system.",
     "status": "Client project · live December 2026, 2,331 automated checks pass",
-    "detail": "Client work from December 2026. A marketing company in the United States had a written specification and page designs but no software, and wanted a directory that earns from yearly listings and that its own team can run. I built it around their rules, prices and words, on their own server. Visitors search by everyday words, city, state or ZIP code. Customers claim member deals and write reviews. Business owners prove ownership, choose a yearly package and manage their own listing. Staff approve, edit and report from a private office, and change words, prices, menus, emails and pages without a developer. Every request is saved first, then a queue sends the emails, updates the CRM and tries again when another service is slow; one live price request finished all five of its jobs in 11.5 seconds. Packages run on Stripe, become active only after a signed confirmation and charge only the difference on an upgrade; payments are verified in Stripe's test mode so far. With 20,000 businesses loaded, showing a change fell from 18.8 seconds to between 1.0 and 1.5, and mixed public pages went from 277 to 2,357 a second on the same development PC. That compares two versions and is not a promise for a specific server. 1,165 server tests and 1,166 browser checks pass. In the wider Firefox and WebKit run 257 of 258 passed; the last one timed out under load and passed when repeated alone. All four roles were walked through on the live site with real inboxes. Backups run every night and a restore on the server passed all 15 checks. The client and their brand are not named.",
+    "detail": "Client work from December 2026. A marketing company in the United States had a written specification and page designs but no software, and wanted a directory that earns from yearly listings and that its own team can run. I built it around their rules, prices and words, on their own server. Visitors search by everyday words, city, state or ZIP code. Customers claim member deals and write reviews. Business owners prove ownership, choose a yearly package and manage their own listing. Staff approve, edit and report from a private office, and change words, prices, menus, emails and pages without a developer. Every request is saved first, then a queue sends the emails, updates the CRM and tries again when another service is slow; one live price request finished all five of its jobs in 11.5 seconds. Packages run on Stripe, become active only after a signed confirmation and charge only the difference on an upgrade; payments are verified in Stripe's test mode so far. With 20,000 businesses loaded, showing a change fell from 18.8 seconds to between 1.0 and 1.5, and mixed public pages went from 277 to 2,357 a second on the same development PC. That compares two versions and is not a promise for a specific server. 1,165 server tests and 1,166 browser checks pass. In the wider Firefox and WebKit run 257 of 258 passed; the last one timed out under load and passed when repeated alone. All four roles were walked through on the live site with real inboxes. After launch I kept building from the client's notes. On December 23 uploaded pictures began to be sent in the size a screen needs: one 3.1 MB picture became 53 KB, and five home page uploads went from 7.0 to 0.4 MB. Backups run every night and a restore on the server passed all 15 checks. The client and their brand are not named.",
     "stack": [
       "Rust / Axum",
       "PostgreSQL",
@@ -748,7 +750,7 @@ export const studioProjects = z.array(projectSchema).parse([
     "imageAlt": "Illustration of Local Business Directory showing search results, an owner dashboard and the delivery queue",
     "visual": "pipeline",
     "featured": true,
-    "evidence": "Public technical overview for work from December 2 to 20, 2026; the client and their brand are not named"
+    "evidence": "Public technical overview for work from December 2 to 20, 2026, and the December 23 release; the client and their brand are not named"
   },
   {
     "id": "plumbing-website-previews",
@@ -866,7 +868,8 @@ export const studioConfig = {
   reviewUrl: portfolioConfig.upworkProfileUrl,
   commitments: portfolioConfig.ethicalCommitment.items,
   projectHighlights: {
-    "business-connector": "Used live from Claude: one customer and one booking, each approved by the owner and made exactly once.",
+    "kindred-grove": "First film picture on a simulated slow phone cut from 32.4 to 4.4 seconds; 313 tests pass and every published file matches.",
+    "business-connector": "Ask Claude, or speak a job note and get a quote or invoice draft; the owner approves every change and each is made once.",
     "local-business-directory": "One price request fully delivered in 11.5 seconds; with 20,000 businesses loaded, public pages went from 277 to 2,357 a second on one development PC.",
     "plumbing-website-previews": "Facts-only preview sites: no third-party requests on load, and a first visit cut from 528 KB to 218 KB.",
     "healthcode-analysis": "A site guide that refuses medical advice and always shows emergency numbers; 8 of 8 injection attempts handled.",
@@ -886,7 +889,7 @@ export const studioConfig = {
     "jwalker-knowledge-assistant": "Public source-linked answers from approved videos, with paid material excluded and scheduled knowledge refresh.",
     "ftm-sms-followup": "Form routing, complete booking confirmations and consent-aware follow-ups connected through n8n, Sheets and Twilio.",
     "ftm-seo-automation": "Validated AIOSEO updates through asynchronous jobs, with separate worker health and recovery checks.",
-    "regenai-shopify": "A support studio with grounded context, persistent memory, image understanding and versioned human approval.",
+    "regenai-shopify": "An AI support assistant where one approval allows exactly one refund and one reply, beside a 3D Shopify storefront; 584 tests pass.",
     voicebridge:
       "A live Retell web call booked a visit and completed calendar and CRM jobs; 312 backend and 116 frontend tests pass.",
     "mediconnect-v3":

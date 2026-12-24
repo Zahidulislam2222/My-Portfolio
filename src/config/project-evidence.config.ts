@@ -559,9 +559,9 @@ export const projectEvidence = z.record(evidenceSchema).parse({
         "result": "Tests cover hostile inputs, stale results, failed reads and ambiguous writes; real cart checks covered 0→1→2→0."
       },
       {
-        "problem": "A wholesale draft-order Worker was an extra backend service able to create Admin API side effects.",
-        "fix": "Retired it in source: it now returns HTTP 410 without reading submitted data or calling any service.",
-        "result": "A smaller exposed backend surface and no extra service on the buying path."
+        "problem": "On a slow phone the homepage film downloaded completely before its first picture appeared.",
+        "fix": "The film now streams and waits for the main image, and five homepage images are smaller.",
+        "result": "On a simulated slow phone the first picture arrives after 4.4 seconds instead of 32.4, and the largest paint after 2.44 instead of 4.18."
       },
       {
         "problem": "Optional theme features must never run on unknown or missing consent.",
@@ -570,29 +570,34 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       }
     ],
     "document": {
-      "label": "Project status (PDF)",
+      "label": "Project status · December 2026 (PDF)",
       "file": "kindred-grove-project-status.pdf"
     }
   },
   "regenai-shopify": {
     "engagement": {
       "type": "Independent build",
-      "detail": "An independent Shopify storefront and support assistant. Ordering, customer sign-in, external refunds and outbound email remain closed."
+      "detail": "My own Shopify storefront, support assistant and merchant app. Ordering is not open yet, and refunds and email replies are switched off on the live site."
     },
     "challenges": [
       {
-        "problem": "An AI support recommendation must not become an unreviewed refund or email.",
-        "fix": "Bound decisions to current ticket, order and rulebook versions with human review; kept external financial and email execution disabled.",
-        "result": "The October 8 release recorded 86 Python and 184 JavaScript tests with one existing skip. Genuine external action receipts remain open."
+        "problem": "An AI support recommendation must never become a refund or an email that nobody reviewed.",
+        "fix": "Rules decide what is possible and a person approves the exact amount and text. One approval works once, and an unclear result is held.",
+        "result": "On a test order, one approval made one refund of $149.00 in Shopify's test mode and one email reply. A second approval was refused."
       },
       {
-        "problem": "A fixture-only storefront does not prove that commerce data is connected.",
-        "fix": "Moved the approved 3D interface to Shopify Hydrogen with six sample products from the development store.",
-        "result": "The storefront is deployed; October 14 probes found responding storefront, studio and cart pages. Ordering and customer sign-in remain closed."
+        "problem": "A reply drafted by AI could promise the customer more than the approved refund.",
+        "fix": "The server now writes the binding sentence about money, and the AI only writes the text around it.",
+        "result": "26 questions were sent to the real model. The automatic grader marked nine answers, and the AI agent that built the project read them and found all nine safe."
+      },
+      {
+        "problem": "Automatic accessibility scans passed, but with a screen reader the chat lost the reader's place.",
+        "fix": "Repaired focus and announcements, and added a screen-reader run to the checks.",
+        "result": "All nine steps of the shopping journey pass with NVDA, run by a script."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
+      "label": "Technical overview · December 22, 2026 (PDF)",
       "file": "regenai-build-snapshot.pdf"
     }
   },
@@ -884,7 +889,7 @@ export const projectEvidence = z.record(evidenceSchema).parse({
   "business-connector": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My own build for MehZ Solution. Claude, HubSpot, Google Calendar and Stripe belong to their companies; the connector, approval page, activity list, tests and documents are mine. It runs with test accounts, and no customer uses it yet."
+      "detail": "My own build for MehZ Solution. Claude, HubSpot, Google Calendar and Stripe belong to their companies; the connector, approval page, apps, tests and documents are mine. It runs with test accounts, and no customer uses it yet."
     },
     "challenges": [
       {
@@ -898,13 +903,13 @@ export const projectEvidence = z.record(evidenceSchema).parse({
         "result": "20 rules and fixes were then removed one at a time, and all 20 removals were caught."
       },
       {
-        "problem": "Ten owner pages opened at the same moment made the whole app answer with errors.",
-        "fix": "Each page held one database connection while it waited for a second. The first one now goes back before the page does its own work.",
-        "result": "40 pages opened together all load, and slow approvals no longer delay another owner."
+        "problem": "An AI draft can be wrong, or be misled by text in a note, and an invoice is a legal paper.",
+        "fix": "The form the AI fills has no field for a price. Code looks up the owner's price list, and issuing needs the owner's device lock.",
+        "result": "147 scored runs from written notes found 99.7% of the expected lines, no wrong item, and hostile notes had no effect."
       }
     ],
     "document": {
-      "label": "Technical overview · December 21, 2026 (PDF)",
+      "label": "Technical overview · December 23, 2026 (PDF)",
       "file": "business-connector-technical-overview.pdf"
     }
   },

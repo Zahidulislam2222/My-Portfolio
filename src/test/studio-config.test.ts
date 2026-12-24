@@ -137,8 +137,12 @@ describe("engineering studio content contract", () => {
     expect(studioProjects.find((project) => project.id === "secure-hybrid-ai-hub")?.detail).toContain("end-to-end acceptance remain incomplete");
     expect(studioProjects.find((project) => project.id === "mediconnect-v3")?.detail).toContain("clinical acceptance remain open");
     const regenai = studioProjects.find((project) => project.id === "regenai-shopify");
-    expect(regenai?.detail).toContain("Ordering, customer sign-in, external refunds and outbound email remain closed");
-    expect(regenai?.detail).toContain("Real action receipts and client handoff remain open");
+    expect(regenai?.detail).toContain("Ordering is not open yet");
+    expect(regenai?.detail).toContain("one refund of $149.00 in Shopify's test mode");
+    expect(regenai?.detail).toContain("refunds and email replies are switched off on the live site");
+    const kindred = studioProjects.find((project) => project.id === "kindred-grove");
+    expect(kindred?.detail).toContain("not shown to visitors yet");
+    expect(kindred?.detail).toContain("prevent real orders");
     expect(
       studioProjects.find((project) => project.id === "kindred-grove")?.status,
     ).toContain("password protected");

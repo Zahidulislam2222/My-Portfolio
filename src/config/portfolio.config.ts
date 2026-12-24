@@ -135,7 +135,7 @@ export const portfolioConfig = {
       "healthcare"
     ],
     "description": "Connected-care website, regional services and preserved CMS content with separate clinical gates.",
-    "fullDescription": "A connected-care project spanning a React website, Strapi CMS, regional backend services, document processing and a separate knowledge stack. The recorded public website release passed 676 unit tests and 77 browser cases with 43 matching local/live files. CMS verification preserved five original articles, all 51 ordered paragraphs and three cover images; two legacy covers remain unavailable. The processor recorded 98 local tests, while live knowledge-stack activation failed before model generation or grounded retrieval was verified. Today’s local checkpoint resumes engineering with changes not yet deployed; phases 3–8, privacy verification and clinical acceptance remain open.",
+    "fullDescription": "A connected-care project spanning a React website, Strapi CMS, regional backend services, document processing and a separate knowledge stack. The recorded public website release passed 676 unit tests and 77 browser cases with 43 matching local/live files. CMS verification preserved five original articles, all 51 ordered paragraphs and three cover images; two legacy covers remain unavailable. The processor recorded 98 local tests, while live knowledge-stack activation failed before model generation or grounded retrieval was verified. Engineering continues, with changes not yet deployed; phases 3–8, privacy verification and clinical acceptance remain open.",
     "images": [
       "https://github.com/user-attachments/assets/bf8cc79b-d429-4cce-9988-8dc490876cc2",
       "https://github.com/user-attachments/assets/e9fada93-745f-4cf3-b5cd-f7a624242409",
@@ -718,24 +718,25 @@ export const portfolioConfig = {
       "fullstack",
       "ai-ml"
     ],
-    "description": "Shopify-backed Hydrogen storefront and an assistant with versioned human-reviewed decisions.",
-    "fullDescription": "A Shopify-backed Hydrogen storefront with six sample products and a deployed Python Support Studio. Contextual chat, encrypted preferences, image understanding, bounded web retrieval and versioned human approvals support ticket recommendations. The October 8 release recorded 86 Python tests, 184 JavaScript tests with one existing skip, six workflow regressions and 17 public HTTP checks. October 14 read-only probes found storefront, studio and cart responding; they did not renew Shopify/Gmail grants or replay a full journey. Ordering, customer sign-in, external refunds and outbound email remain closed. Real action receipts and client handoff remain open.",
+    "description": "A Shopify storefront with 3D products, an AI support assistant that prepares replies and refunds for a person to approve, and a merchant app with checkout safety rules.",
+    "fullDescription": "My own build: a store in three parts that work as one. The storefront, made with Shopify Hydrogen, has interactive 3D products, comparison, a product finder and a journal. The support assistant answers from the store's own catalog and rules, can look at a photo of a damaged item, and prepares a reply or a refund. A person approves the exact amount and text. One approval allows exactly one refund and one reply, and an unclear result is held for a person, never repeated. On December 11, 2026 this ran on a test order: one refund of $149.00 in Shopify's test mode and one email reply, and a second approval was refused. The merchant app was installed and uninstalled for real on a staging server, and its two safety rules were proven inside Shopify's checkout. 584 automated tests pass in the three main parts, and all nine steps of the shopping journey pass with the NVDA screen reader, run by a script. Going back to the previous version took 45 seconds on the live site, and the assistant's data is copied every 15 minutes. On a simulated phone, Lighthouse gives the catalog 95 of 100 and the 3D home page 57 to 58. Ordering is not open yet: the six products are original designs that still need production, and refunds and email replies are switched off on the live site.",
     "technologies": [
-      "Hydrogen",
-      "Python",
-      "Shopify",
-      "AI support"
+      "Shopify Hydrogen",
+      "Python / FastAPI",
+      "Claude",
+      "Three.js",
+      "Rust / WebAssembly"
     ],
     "achievements": [
-      "Deployed storefront and support · ordering closed",
-      "Source review October 14, 2026 · dated verification"
+      "One approval, one refund and one reply on a test order; a second approval was refused",
+      "584 automated tests pass in the three main parts"
     ],
     "liveUrl": "https://regenai.zahidul-islam.com/",
     "githubUrl": "https://github.com/Zahidulislam2222/regenai",
     "featured": true,
     "isHeadless": true,
     "metrics": {
-      "delivery": "Deployed storefront and support · ordering closed"
+      "delivery": "Storefront and support assistant live · ordering not open yet"
     },
     "pdfUrl": "/docs/regenai-build-snapshot.pdf"
   },
@@ -747,21 +748,22 @@ export const portfolioConfig = {
       "shopify",
       "fullstack"
     ],
-    "description": "A cinematic storefront with careful cart and consent engineering.",
-    "fullDescription": "A premium pantry storefront, an independent build made with Shopify Liquid, CSS and vanilla JavaScript Web Components. The published cinematic design includes a cart drawer, pantry quiz, consent controls and seven native content pages. The October 8 overview records 55 browser passes, three catalog-dependent skips and matching hashes for all 154 shipping files. Shopify development-store policy requires a shared visitor password and prevents real transactions or commercial transfer. Source is published on a review branch; approving review for main remains outstanding.",
+    "description": "A Shopify storefront with a film-led homepage, careful cart and consent engineering, and a read-only AI shopping assistant in testing.",
+    "fullDescription": "An independent build, not client work: a premium pantry storefront made with Shopify Liquid, CSS and vanilla JavaScript Web Components, with a film-led homepage, a cart drawer, a pantry quiz, consent controls and seven native content pages. The December 22 release made it faster. On a simulated slow phone the first picture of the homepage film arrives after 4.4 seconds instead of 32.4, and the largest paint fell from 4.18 to 2.44 seconds. Shoppers get a clear message when Shopify refuses an item, and the newest gift note is saved even while the cart is busy. Beside the store there is a read-only AI shopping assistant. It answers questions about products and store pages with Shopify's own prices, says that it is AI, and cannot change a cart or an order. All 27 fixed test questions met the bar. It is deployed for testing and not shown to visitors yet. 313 automated tests pass and all 158 published files match the reviewed release. An automatic check from outside runs several times a day and sends an email when the store stops answering, and restoring an earlier release was rehearsed twice on an unpublished theme, about 20 seconds of machine time each. Shopify's development-store rules require a shared visitor password and prevent real orders or a transfer to a client.",
     "technologies": [
       "Shopify",
       "Liquid",
-      "Web Components"
+      "Web Components",
+      "Claude"
     ],
     "achievements": [
-      "Published Shopify storefront · password protected",
-      "Project status document, October 8, 2026"
+      "First film picture on a simulated slow phone: 32.4 to 4.4 seconds",
+      "313 automated tests pass · 158 of 158 published files match"
     ],
     "githubUrl": "https://github.com/Zahidulislam2222/kindred-grove",
     "featured": false,
     "metrics": {
-      "delivery": "Published Shopify storefront · password protected"
+      "delivery": "Published Shopify storefront · December 22 release, password protected"
     },
     "pdfUrl": "/docs/kindred-grove-project-status.pdf"
   },
@@ -1276,23 +1278,23 @@ export const portfolioConfig = {
       "ai-ml",
       "automation"
     ],
-    "description": "Lets a business owner ask Claude about their own customers, bookings and payments, and approve every change on a separate page before it happens.",
-    "fullDescription": "My own build for MehZ Solution. A small business keeps customers in one tool, bookings in another and payments in a third, so a simple question means opening several pages. Business Connector lets the owner ask Claude instead. Claude reads HubSpot, Google Calendar and Stripe with the access the owner gave it. When it wants to add a booking, cancel one or add a customer, it can only send a request: the signed-in owner sees the exact change on a separate page and chooses yes or no. An approval link works once and ends after 30 minutes, and the app checks the calendar again before it books. If the answer from the other tool gets lost, the app looks at what happened instead of sending the change twice. Text inside a customer note is passed on as information, never as an order, and every question, request and decision is on one activity list. No tool can move money or message a customer. On December 21, 2026 I used it from my own Claude on the live site: Claude read the calendar and the Stripe test account, asked to add a customer and to book a visit, I approved both, and each was made exactly once. 86 automated tests pass against a real PostgreSQL database, 20 safety rules and fixes were removed one at a time and every removal was caught, and 48 page views had no automated WCAG 2.2 AA finding. It is a pilot by invitation that accepts Stripe test keys only, and no customer uses it yet. The Stripe test account had no unpaid invoice, so a real unpaid list is covered by automated tests only, and backups are not copied off the server yet.",
+    "description": "Lets a business owner ask Claude about customers, bookings and payments, and turn a spoken job note into a quote or invoice. The owner approves every change.",
+    "fullDescription": "My own build for MehZ Solution. A small business keeps customers in one tool, bookings in another and payments in a third, so a simple question means opening several pages. Business Connector lets the owner ask Claude instead. Claude reads HubSpot, Google Calendar and Stripe with the access the owner gave it. When it wants to add a booking, cancel one or add a customer, it can only send a request: the signed-in owner sees the exact change on a separate page and chooses yes or no. Each approved change is made once, even if the answer from the other tool gets lost. On December 21, 2026 I used it from my own Claude on the live site: it asked to add a customer and to book a visit, I approved both, and each was made exactly once. Since December 23 it also handles the paperwork after a job. The owner speaks or types a note, AI turns it into a draft, and ordinary code adds the owner's own prices and tax. Issuing a quote or invoice needs the screen lock or Windows Hello, and an issued document cannot be edited afterwards. The Android and Windows apps save notes without signal and send them later. That day one full job ran on the live server with made-up data, on a PC and a phone emulator: a typed note became a quote and then an invoice over £175.00. In tests with made-up written notes, the AI found 99.7% of the expected lines and no wrong item. 676 automated tests pass: 293 for the server, 146 for Android and 237 for Windows. It is a pilot by invitation that accepts Stripe test keys only, and no customer uses it yet. The apps are not in a store and have not been tried on a real phone, and backups are not copied off the server yet.",
     "thumbnail": "/studio/business-connector-cover.webp",
     "technologies": [
       "Python / Django",
       "PostgreSQL",
       "Model Context Protocol",
       "HubSpot / Google Calendar / Stripe",
-      "Docker"
+      "Kotlin / C#"
     ],
     "achievements": [
-      "Used from Claude on the live site December 21, 2026; each approved change made exactly once",
-      "86 automated tests pass · public repository and technical overview"
+      "One full job on the live server December 23, 2026: a typed note became a quote and an invoice",
+      "676 automated tests pass · public repository and technical overview"
     ],
     "featured": true,
     "metrics": {
-      "delivery": "Live pilot with test accounts, December 21 · 86 tests pass"
+      "delivery": "Live pilot with test accounts · December 23, 676 tests pass"
     },
     "liveUrl": "https://connect.mehzsolution.com/",
     "githubUrl": "https://github.com/Zahidulislam2222/business-connector",
