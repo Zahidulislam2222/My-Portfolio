@@ -9,7 +9,7 @@ export const seo = {
   siteUrl: "https://zahidul-islam.com",
   siteName: "Zahidul Islam",
   locale: "en_US",
-  defaultImage: "/og-image.png",
+  defaultImage: "/og/home.jpg",
   defaultImageAlt: "Zahidul Islam, AI automation engineer",
   titleSuffix: " | Zahidul Islam",
   home: {
