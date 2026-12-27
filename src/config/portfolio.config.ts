@@ -118,7 +118,6 @@ export const portfolioConfig = {
       "Technical overview updated December 10, 2026; release dates, test results and open items stated above"
     ],
     "liveUrl": "https://voicebridge.zahidul-islam.com/",
-    "githubUrl": "https://github.com/Zahidulislam2222/voicebridge",
     "featured": true,
     "metrics": {
       "delivery": "Deployed release, December 10 · 312 backend and 116 frontend tests pass"

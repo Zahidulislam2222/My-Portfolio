@@ -152,6 +152,8 @@ describe("engineering studio content contract", () => {
     expect(voicebridge?.detail).toContain("not a reliability or capacity measurement");
     expect(voicebridge?.detail).toContain("7 of 8 is still below the 90% target");
     expect(projectResources("voicebridge").liveUrl).toBe("https://voicebridge.zahidul-islam.com/");
+    // The repository has been private since December 26, 2026: no source link, or visitors get a 404.
+    expect(projectResources("voicebridge").links).toEqual([]);
     const fleetwright = studioProjects.find((project) => project.id === "fleetwright");
     expect(fleetwright?.status).toContain("signed and verified file by file");
     expect(fleetwright?.detail).toMatch(/destinations I own/);
