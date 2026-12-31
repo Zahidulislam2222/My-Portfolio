@@ -1,12 +1,15 @@
 """Generate the derived web images for every project cover in src/config/studio.config.ts.
 
-- public/og/<project-id>.jpg      1200x630 social preview (JPEG works on every preview crawler)
+- public/og/<project-id>.jpg      1200x630 social preview (JPEG works on every preview crawler);
+                                  covers drawn by scripts/client-covers/build.py get theirs there, uncut
 - public/studio/<cover>-720.webp  720px-wide card image for phones and small grids
 - public/studio/<cover>-stage.webp  the screens of a home-page cover without its title column, for phones
+- src/config/og-versions.ts     a version of each preview, so that a new picture gets a new address
 
 Run after adding or changing a cover:  python scripts/make_web_images.py
 Originals are never modified. Outputs are overwritten, so the script is safe to rerun.
 """
+import hashlib
 import io
 import re
 import sys
@@ -18,6 +21,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "config" / "studio.config.ts"
 HERO_CONFIG = ROOT / "src" / "config" / "hero.config.ts"
+DRAWN_COVERS = ROOT / "scripts" / "client-covers" / "build.py"
+VERSIONS = ROOT / "src" / "config" / "og-versions.ts"
 PUBLIC = ROOT / "public"
 OG_SIZE = (1200, 630)
 CARD_WIDTH = 720
@@ -113,22 +118,45 @@ def stage_image(source, target):
     save(image.resize((STAGE_WIDTH, height), Image.LANCZOS), target, "WEBP", quality=82, method=6)
 
 
+def drawn_covers():
+    """Covers that the drawing script renders: it also draws their previews, in the right shape."""
+    return set(re.findall(r'^COVERS\["([a-z0-9-]+)"\]', DRAWN_COVERS.read_text(encoding="utf-8"), re.MULTILINE))
+
+
+def write_versions():
+    """Give each preview a version made from its content. seo.config.ts puts it into the address,
+    because LinkedIn, Facebook and WhatsApp remember a picture by its address."""
+    rows = "".join(
+        f'  "{file.stem}": "{hashlib.sha256(file.read_bytes()).hexdigest()[:8]}",\n'
+        for file in sorted((PUBLIC / "og").glob("*.jpg"), key=lambda file: file.stem)
+    )
+    VERSIONS.write_text(
+        "// Written by scripts/make_web_images.py: the version of each picture in public/og, made from its content.\n"
+        f"export const ogVersions: Record<string, string> = {{\n{rows}}};\n",
+        encoding="utf-8", newline="\n",
+    )
+
+
 def main():
     (PUBLIC / "og").mkdir(exist_ok=True)
     pairs = project_images()
     if not pairs:
         sys.exit("no project covers found in studio.config.ts")
+    drawn = drawn_covers()
     for project_id, image_path, kind in pairs:
         source = PUBLIC / image_path.lstrip("/")
         if not source.is_file():
             sys.exit(f"missing cover for {project_id}: {source}")
-        og_image(source, PUBLIC / "og" / f"{project_id}.jpg", kind)
+        if source.stem not in drawn:
+            og_image(source, PUBLIC / "og" / f"{project_id}.jpg", kind)
         card_image(source, source.with_name(f"{source.stem}-720.webp"))
     heroes = hero_covers()
     for image_path in heroes:
         source = PUBLIC / image_path.lstrip("/")
         stage_image(source, source.with_name(f"{source.stem}-stage.webp"))
-    print(f"wrote {len(pairs)} social previews, {len(pairs)} card images and {len(heroes)} phone pictures")
+    write_versions()
+    previews = sum(Path(image).stem not in drawn for _, image, _ in pairs)
+    print(f"wrote {previews} social previews, {len(pairs)} card images and {len(heroes)} phone pictures")
 
 
 if __name__ == "__main__":

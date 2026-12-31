@@ -1,6 +1,7 @@
-"""Render project covers to public/studio as 1440x960 WebP.
+"""Render project covers to public/studio as 1440x960 WebP, and their link previews to public/og as 1200x630 JPEG.
 
-Usage: python scripts/client-covers/build.py [cover-name ...]
+Usage: python -B scripts/client-covers/build.py [--previews] [cover-name ...]
+--previews draws only the link previews and leaves the covers as they are.
 Every label and number must match project-evidence.config.ts. Client work is drawn with sample
 data, never with a client's own; own products and builds use real screenshots from shots/.
 """
@@ -12,7 +13,10 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import make_web_images as web  # noqa: E402  (one owner for size, tag and version of the previews)
+
 PUBLIC = HERE.parent.parent / "public" / "studio"
 SHOTS = HERE / "shots"
 OUT = Path(tempfile.mkdtemp(prefix="client-covers-"))
@@ -1042,24 +1046,68 @@ pre{margin-top:18px;padding:18px;border-radius:12px;background:#0c0a14;border:1p
 )
 
 
-def main(only=None):
+# A link preview is wider than a cover. Nothing is cut: the picture part shrinks until it fits.
+PREVIEW = {"width": 1440, "height": 756}
+PREVIEW_CSS = "<style>html,body{height:756px}.intro{top:60px}.chips{bottom:44px}</style></head>"
+FIT = """(top) => {
+  const stage = document.querySelector('.stage');
+  const boxes = () => [...stage.children].map((part) => part.getBoundingClientRect()).filter((box) => box.width && box.height);
+  const [up, down, right] = [
+    Math.min(...boxes().map((box) => box.top)), Math.max(...boxes().map((box) => box.bottom)), Math.max(...boxes().map((box) => box.right)),
+  ];
+  const room = innerHeight - top - 40;
+  const scale = Math.min(1, room / (down - up));
+  const home = stage.getBoundingClientRect();
+  stage.style.transformOrigin = `${right - home.left}px ${up - home.top}px`;
+  stage.style.transform = `translateY(${top + (room - scale * (down - up)) / 2 - up}px) scale(${scale})`;
+  const [intro, chips] = ['.intro', '.chips'].map((part) => document.querySelector(part).getBoundingClientRect());
+  const inside = boxes().every((box) => box.top >= top - 1 && box.bottom <= innerHeight - 39 && box.right <= innerWidth);
+  return inside && intro.bottom + 12 < chips.top;
+}"""
+
+
+def preview(tab, name, project_id, kind):
+    file = OUT / f"{name}-preview.html"
+    file.write_text(COVERS[name].replace("</head>", PREVIEW_CSS, 1), encoding="utf-8")
+    tab.goto(file.as_uri())
+    tab.wait_for_load_state("networkidle")
+    tab.evaluate("document.fonts.ready")
+    if not tab.evaluate(FIT, 62 if kind in web.TAGS else 40):
+        sys.exit(f"{name}: the link preview does not fit")
+    png = OUT / f"{name}-preview.png"
+    tab.screenshot(path=str(png))
+    picture = Image.open(png).convert("RGB").resize(web.OG_SIZE, Image.LANCZOS)
+    if kind in web.TAGS:
+        picture = web.tag(picture, web.TAGS[kind])
+    web.save(picture, web.PUBLIC / "og" / f"{project_id}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
+
+
+def main(args):
+    only = [arg for arg in args if not arg.startswith("--")]
+    if unknown := [name for name in only if name not in COVERS]:
+        sys.exit(f"no such cover: {', '.join(unknown)}")
+    projects = {Path(image).stem: (project_id, kind) for project_id, image, kind in web.project_images()}
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome")
         pg = browser.new_page(viewport={"width": 1440, "height": 960}, device_scale_factor=1)
+        wide = browser.new_page(viewport=PREVIEW, device_scale_factor=2)
         for name, html in COVERS.items():
             if only and name not in only:
                 continue
-            (OUT / f"{name}.html").write_text(html, encoding="utf-8")
-            pg.goto((OUT / f"{name}.html").as_uri())
-            pg.wait_for_load_state("networkidle")
-            pg.evaluate("document.fonts.ready")
-            png = OUT / f"{name}.png"
-            pg.screenshot(path=str(png))
-            Image.open(png).convert("RGB").save(PUBLIC / f"{name}.webp", "WEBP", quality=88, method=6)
+            if "--previews" not in args:
+                (OUT / f"{name}.html").write_text(html, encoding="utf-8")
+                pg.goto((OUT / f"{name}.html").as_uri())
+                pg.wait_for_load_state("networkidle")
+                pg.evaluate("document.fonts.ready")
+                png = OUT / f"{name}.png"
+                pg.screenshot(path=str(png))
+                Image.open(png).convert("RGB").save(PUBLIC / f"{name}.webp", "WEBP", quality=88, method=6)
+            preview(wide, name, *projects[name])
             print("rendered", name)
         browser.close()
+    web.write_versions()
     shutil.rmtree(OUT, ignore_errors=True)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or None)
+    main(sys.argv[1:])

@@ -2,15 +2,17 @@
 
 Edit the HTML, then run:  python scripts/make_home_preview.py
 Needs Playwright for Python and an installed Google Chrome.
-Link previews are cached by address: after a visible change, use a new file name here and in
-seo.defaultImage in src/config/seo.config.ts. Earlier names stay in OLD_NAMES and OLD_PNG and get
-the same picture, because links shared before still point to them.
+Link previews are cached by address: the script gives the new picture a new version in
+src/config/og-versions.ts. Earlier names stay in OLD_NAMES and OLD_PNG and get the same picture,
+because links shared before still point to them.
 """
 import io
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+
+from make_web_images import write_versions
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "scripts" / "home-preview.html"
@@ -34,4 +36,5 @@ picture.save(TARGET, "JPEG", quality=90, optimize=True, progressive=True)
 picture.quantize(256, method=Image.Quantize.MEDIANCUT).save(OLD_PNG, optimize=True)
 for name in OLD_NAMES:
     TARGET.with_name(name).write_bytes(TARGET.read_bytes())
+write_versions()
 print(f"wrote {TARGET.relative_to(ROOT)} ({TARGET.stat().st_size // 1024} KB)")

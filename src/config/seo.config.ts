@@ -1,16 +1,20 @@
 import { portfolioConfig } from "./portfolio.config";
 import { studioConfig, orderedProjects, unlistedProjects, type StudioProject } from "./studio.config";
 import { projectEvidence } from "./project-evidence.config";
+import { ogVersions } from "./og-versions";
 
 // One owner for every crawlable page: its path, head tags and structured data.
 // The prerender script and the page components both read from here.
+
+// LinkedIn, Facebook and WhatsApp remember a preview by its address, so the address carries a version
+// made from the picture (scripts/make_web_images.py writes them, a test compares them with the files).
+const previewImage = (name: string) => `/og/${name}.jpg?v=${ogVersions[name]}`;
 
 export const seo = {
   siteUrl: "https://zahidul-islam.com",
   siteName: "Zahidul Islam",
   locale: "en_US",
-  // Link previews are cached by address: a new picture gets a new name (scripts/make_home_preview.py).
-  defaultImage: "/og/founder.jpg",
+  defaultImage: previewImage("founder"),
   defaultImageAlt: "Zahidul Islam, founder of MehZ Solution: I design, build and sell software",
   titleSuffix: " | Zahidul Islam",
   home: {
@@ -94,7 +98,7 @@ export const projectPath = (project: Pick<StudioProject, "id">) => `/work/${proj
 // Generated 1200x630 JPEG previews (scripts/make_web_images.py); WebP covers are not
 // accepted by every social preview crawler.
 export const projectImage = (project: StudioProject) =>
-  project.image ? `/og/${project.id}.jpg` : seo.defaultImage;
+  project.image ? previewImage(project.id) : seo.defaultImage;
 
 const person = () => ({
   "@type": "Person",

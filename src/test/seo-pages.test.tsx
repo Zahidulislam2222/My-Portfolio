@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -9,7 +10,7 @@ import { heroShowcase } from "@/config/hero.config";
 import { orderedProjects, studioConfig, studioProjects, unlistedProjects } from "@/config/studio.config";
 import { homeMeta, prerenderPages, projectMeta, seo } from "@/config/seo.config";
 
-const publicFile = (url: string) => path.join(process.cwd(), "public", url.replace(/^\//, ""));
+const publicFile = (url: string) => path.join(process.cwd(), "public", url.replace(/^\//, "").replace(/\?.*$/, ""));
 
 beforeAll(() => {
   class NoopObserver {
@@ -68,6 +69,14 @@ describe("crawlable pages", () => {
         expect(existsSync(publicFile(mode.image!.replace(/\.webp$/, size))), mode.id + size).toBe(true);
     }
     expect(existsSync(publicFile(seo.defaultImage))).toBe(true);
+  });
+
+  // LinkedIn, Facebook and WhatsApp remember a preview by its address: the same address keeps showing the old picture.
+  it("gives every preview picture an address that changes with the picture", () => {
+    for (const page of pages) {
+      const picture = createHash("sha256").update(readFileSync(publicFile(page.image))).digest("hex");
+      expect(page.image.split("?v=")[1], `${page.path}: run python scripts/make_web_images.py`).toBe(picture.slice(0, 8));
+    }
   });
 
   it("ties the home page to one person across profiles", () => {

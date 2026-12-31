@@ -73,7 +73,7 @@ describe("engineering studio content contract", () => {
     const documents = Object.values(projectEvidence).flatMap(({ document }) => document?.file ?? []);
     expect(published("docs")).toEqual([...new Set(documents)].sort());
     // home.jpg is the preview that older shared links still show.
-    const previews = [...studioProjects.map(({ id }) => `${id}.jpg`), seo.defaultImage.replace("/og/", ""), "home.jpg"];
+    const previews = [...studioProjects.map(({ id }) => `${id}.jpg`), "founder.jpg", "home.jpg"];
     expect(published("og")).toEqual(previews.sort());
     // Nothing else lies beside the folders: an old CV put here would be online again.
     expect(published("")).toEqual([

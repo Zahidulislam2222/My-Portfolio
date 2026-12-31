@@ -41,7 +41,8 @@ The site needs no environment variables. `.env.example` lists the optional ones 
 ## Change or add a project
 
 1. Add the card to `studioProjects` and its evidence to `projectEvidence`. The tests require both.
-2. Put the cover into `public/studio/`, or describe it in `scripts/client-covers/build.py`.
+2. Put the cover into `public/studio/`, or describe it in `scripts/client-covers/build.py`, which draws the cover
+   and its link preview.
 3. Add the id to `studioConfig.spotlight.order`. The order also decides the groups on the Work page.
    An id in `unlisted` keeps its page but leaves the lists, the sitemap and the search engines.
 4. Run the scripts for the files that are made from these texts:
