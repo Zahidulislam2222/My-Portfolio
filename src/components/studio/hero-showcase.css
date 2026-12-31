@@ -102,10 +102,13 @@
   color: var(--s-mint);
 }
 .showcase-copy { min-width: 0; }
+/* While it turns, the nearer edge of the text grows a little to both sides: the room keeps its letters whole. */
 .showcase-copy-stage {
+  --turn-room: clamp(20px, 3vw, 44px); /* never more than the page's own margin */
   perspective: 1400px;
   overflow: hidden;
-  padding-block: 22px;
+  padding: 22px var(--turn-room);
+  margin-inline: calc(-1 * var(--turn-room));
 }
 .showcase-copy-rotor {
   display: grid;

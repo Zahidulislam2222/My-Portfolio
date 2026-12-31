@@ -62,7 +62,7 @@ export const projectEvidence = z.record(evidenceSchema).parse({
   "voicebridge": {
     "engagement": {
       "type": "My product",
-      "detail": "For businesses that miss calls: clinics, salons, repair and home services, offices. Agencies can run it for their own customers with a separate licence."
+      "detail": "For businesses that miss calls: salons, repair and home services, workshops, offices. Agencies can run it for their own customers with a separate licence."
     },
     "challenges": [
       {
@@ -106,7 +106,7 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       {
         "problem": "Staff opened every case file by hand after a booking.",
         "fix": "The booking is built around the payment. One confirmed payment leads to the appointment, the video link, the card and the file.",
-        "result": "Files open in about five minutes, and a check of 620 times found none outside the firm's order of lawyers."
+        "result": "Files open in about five minutes, and a check of 620 appointment times found none outside the firm's order of lawyers."
       }
     ],
     "document": {
@@ -331,7 +331,7 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       }
     ],
     "document": {
-      "label": "Technical overview · October 20, 2026 (PDF)",
+      "label": "Case study (PDF)",
       "file": "ftm-sms-followup-technical-overview.pdf"
     }
   },

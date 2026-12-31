@@ -36,7 +36,7 @@ describe("project evidence", () => {
   // scripts/make_case_pdfs.py writes the same number into each PDF that it prints from the page texts.
   it("prints a case study again when a text of its page changes", () => {
     const printed = studioProjects.filter(({ id }) => projectEvidence[id].document?.label === "Case study (PDF)");
-    expect(printed.map(({ id }) => id).sort()).toEqual(["ftm-seo-automation", "jwalker-knowledge-assistant", "yuktha-wellness"]);
+    expect(printed.map(({ id }) => id).sort()).toEqual(["ftm-seo-automation", "ftm-sms-followup", "jwalker-knowledge-assistant", "yuktha-wellness"]);
     for (const project of printed) {
       const { engagement, challenges, document } = projectEvidence[project.id];
       const texts = [
