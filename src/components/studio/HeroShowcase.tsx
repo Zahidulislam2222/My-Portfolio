@@ -5,7 +5,7 @@ import {
   ArrowUpRight,
   Cpu,
   Layers3,
-  Network,
+  Package,
 } from "lucide-react";
 import CardCarousel from "./CardCarousel";
 import HeroCopyCarousel from "./HeroCopyCarousel";
@@ -76,7 +76,7 @@ export default function HeroShowcase({
         <div className="showcase-copy">
           <HeroCopyCarousel active={active} rotation={rotation} />
           <div className="studio-hero-actions">
-            <a className="studio-button primary" href={config.socials.email}>
+            <a className="studio-button primary" href={config.agency.contactUrl}>
               {config.hero.primary}
               <ArrowUpRight size={18} />
             </a>
@@ -140,11 +140,11 @@ export default function HeroShowcase({
                 }}
               >
                 {i === 0 ? (
-                  <Cpu size={16} />
+                  <Package size={16} />
                 ) : i === 1 ? (
                   <Layers3 size={16} />
                 ) : (
-                  <Network size={16} />
+                  <Cpu size={16} />
                 )}{" "}
                 {item.label}
               </button>

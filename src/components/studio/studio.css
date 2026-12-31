@@ -532,13 +532,20 @@
   min-width: 0;
 }
 .studio-project-open {
-  display: block;
-  width: 100%;
-  padding: 0;
-  text-align: left;
-  color: inherit;
-  border: 0;
-  background: none;
+  position: relative;
+}
+.studio-project-open h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+.studio-project-open h3 a:focus-visible {
+  outline: 0;
+}
+.studio-project-open h3 a:focus-visible::after {
+  outline: 2px solid var(--s-mint);
+  outline-offset: 6px;
 }
 .studio-project-media {
   position: relative;
@@ -550,8 +557,8 @@
 }
 .studio-project-number {
   position: absolute;
-  top: 17px;
-  left: 18px;
+  top: 11px;
+  left: 11px;
   font-family: "JetBrains Mono", monospace;
   font-size: 9px;
   color: var(--s-ink);
@@ -607,6 +614,39 @@
   font-size: 12px;
   color: var(--s-muted);
   margin-top: 4px;
+}
+/* The free half of an odd last row: one door to all projects, as high as a card picture. */
+.studio-project-more a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 14px;
+  aspect-ratio: 1.59;
+  padding: 34px;
+  border: 1px solid var(--s-line);
+  border-radius: 3px;
+  background: radial-gradient(circle at 85% 10%, #1c3626 0%, var(--s-panel) 62%);
+  color: var(--s-muted);
+  font-size: 13px;
+  transition: border-color var(--s-fast);
+}
+.studio-project-more a:hover {
+  border-color: var(--s-accent);
+}
+.studio-project-more .studio-eyebrow {
+  margin-bottom: auto;
+}
+.studio-project-more strong {
+  color: var(--s-ink);
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 450;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  white-space: pre-line;
+}
+.studio-project-more .studio-text-link {
+  color: var(--s-mint);
 }
 .studio-tags {
   display: flex;
@@ -676,9 +716,10 @@
 }
 .studio-image-kind-label {
   position: absolute;
-  bottom: 14px;
-  left: 14px;
-  padding: 7px 9px;
+  bottom: 7px;
+  left: 11px;
+  padding: 4px 7px;
+  line-height: 1.5;
   border: 1px solid #ffffff24;
   border-radius: 3px;
   background: #09100de8;
@@ -1404,7 +1445,9 @@
 }
 .studio-dialog h3,
 .studio-case h2 {
-  margin-top: 28px !important;
+  margin-top: 30px !important;
+  font-size: 11px;
+  color: var(--s-accent);
 }
 .studio-dialog-detail {
   font-size: 14px;
@@ -1441,6 +1484,47 @@
   font-size: 10px;
   color: var(--s-muted);
   margin-top: 28px !important;
+}
+/* Project text: the result right after the picture, one honest limit at the end. */
+.studio-dialog-top-links {
+  margin-top: 22px;
+}
+.studio-dialog-proof {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border: 1px solid var(--s-after-line);
+  border-radius: 8px;
+  background: var(--s-after-bg);
+}
+.studio-dialog-proof > span,
+.studio-dialog-limit > span {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--s-mint);
+}
+.studio-dialog-proof p {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.studio-dialog-proof + .studio-dialog-status {
+  border-top: 0;
+  margin-top: 10px;
+}
+.studio-dialog-limit {
+  margin-top: 26px;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid var(--s-line);
+}
+.studio-dialog-limit > span {
+  color: var(--s-muted);
+}
+.studio-dialog-limit p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #c0cac3;
 }
 @media (min-width: 1600px) {
   .studio-hero-grid {
@@ -2485,6 +2569,15 @@
 .studio-commitments {
   margin-top: 25px;
 }
+.studio-commitments + .studio-commitments {
+  margin-top: 8px;
+}
+.studio-site-note p {
+  margin: 6px 0 18px !important;
+  font-size: 13px !important;
+  line-height: 1.8;
+  color: var(--s-muted);
+}
 .studio-commitments dt {
   font-size: 13px;
   color: var(--s-mint);
@@ -2806,7 +2899,7 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 .studio-social-list a {
@@ -2825,16 +2918,6 @@
     background var(--s-fast) var(--s-ease),
     transform var(--s-fast) var(--s-ease);
 }
-.studio-social-list a[data-brand="youtube"] { --brand: #ff3b3b; }
-.studio-social-list a[data-brand="facebook"] { --brand: #4c8dff; }
-.studio-social-list a[data-brand="instagram"] { --brand: #f0628a; }
-.studio-social-list a[data-brand="x"] { --brand: #f0f3ed; }
-.studio-social-list a[data-brand="tiktok"] { --brand: #3fe6e0; }
-.studio-social-list a[data-brand="reddit"] { --brand: #ff6a2b; }
-.studio-social-list a[data-brand="contra"] { --brand: #c0f5ce; }
-.studio-social-list a[data-brand="n8n"] { --brand: #ff6d8f; }
-.studio-social-list a[data-brand="linkedin"] { --brand: #4ea3ff; }
-.studio-social-list a[data-brand="upwork"] { --brand: #6fdc5c; }
 .studio-social-list a:hover,
 .studio-social-list a:focus-visible {
   border-color: var(--brand);
@@ -2878,12 +2961,7 @@
     transform: none;
   }
 }
-@media (max-width: 900px) {
-  .studio-social-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 380px) {
+@media (max-width: 800px) {
   .studio-social-list {
     grid-template-columns: 1fr;
   }
@@ -2901,6 +2979,18 @@
   font-size: 9px;
   letter-spacing: 0.12em;
   color: var(--s-mint);
+}
+
+/* On a phone the number would lie on the cover's own first line; the order is clear without it. */
+@media (max-width: 640px) {
+  .studio-project-media:has(.studio-project-artwork) .studio-project-number {
+    display: none;
+  }
+  .studio-project-more a {
+    aspect-ratio: auto;
+    min-height: 240px;
+    padding: 24px;
+  }
 }
 
 /* Spotlight projects: pinned cards and their dialog get a moving glow frame. */
@@ -2951,7 +3041,7 @@
   text-shadow: 0 0 22px #8ed8aa59;
 }
 .studio-project-card.is-spotlight .studio-project-open:hover .studio-project-media,
-.studio-project-card.is-spotlight .studio-project-open:focus-visible .studio-project-media {
+.studio-project-card.is-spotlight .studio-project-open:focus-within .studio-project-media {
   box-shadow:
     0 0 0 1px #8ed8aa66,
     0 0 36px #8ed8aa66,
@@ -2959,8 +3049,8 @@
 }
 .studio-spotlight-badge {
   position: absolute;
-  top: 17px;
-  right: 18px;
+  top: 11px;
+  right: 11px;
   z-index: 4;
   display: inline-flex;
   align-items: center;
@@ -2982,6 +3072,14 @@
   border-radius: 50%;
   background: var(--s-mint);
   box-shadow: 0 0 8px var(--s-mint);
+}
+@media (max-width: 640px) {
+  .studio-spotlight-badge {
+    top: 7px;
+    right: 7px;
+    padding: 2px 6px;
+    font-size: 7px;
+  }
 }
 .studio-dialog.is-spotlight {
   border-color: #8ed8aa99;
@@ -3088,6 +3186,10 @@
   justify-content: flex-end;
   text-align: right;
 }
+.studio-case-pager > a:only-child {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
 .studio-case-pager small {
   display: block;
   font-family: "JetBrains Mono", monospace;
@@ -3123,6 +3225,13 @@
   padding-bottom: 14px;
   border-bottom: 1px solid var(--s-line);
 }
+.studio-work-group .studio-work-intro {
+  max-width: 560px;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--s-muted);
+}
 .studio-work-list {
   list-style: none;
   padding: 0;
@@ -3152,10 +3261,9 @@
   position: absolute;
   inset: 0;
 }
+/* Too small for a label; the project page says whether its picture is drawn. */
 .studio-work-thumb > .studio-image-kind-label {
-  inset: auto auto 6px 6px;
-  padding: 4px 5px;
-  font-size: 6px;
+  display: none;
 }
 .studio-work-thumb img {
   width: 100%;

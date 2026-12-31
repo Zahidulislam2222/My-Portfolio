@@ -3,73 +3,40 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { privateName } from "./private-names";
 import { portfolioConfig } from "@/config/portfolio.config";
-import { studioConfig, studioProjects, projectResources } from "@/config/studio.config";
+import { studioProjects, projectResources } from "@/config/studio.config";
 import { projectEvidence } from "@/config/project-evidence.config";
 
 const root = resolve(__dirname, "../..");
 const read = (name: string) => readFileSync(resolve(root, name), "utf8");
 
 describe("project synchronization contract", () => {
-  it("keeps project IDs and the selected-project counter consistent", () => {
+  it("keeps project IDs, links and the selected-project counter consistent", () => {
     expect(new Set(studioProjects.map(p => p.id)).size).toBe(studioProjects.length);
-    expect(portfolioConfig.projects.some(p => p.id === "adrevora-ai")).toBe(true);
-    expect(portfolioConfig.stats.find(item => item.label === "Selected Projects")?.value).toBe(studioProjects.length);
-  });
-
-  it("publishes AdRevora's actual operating boundaries and stable resources", () => {
-    const project = studioProjects.find(item => item.id === "adrevora-ai");
-    expect(project?.status).toMatch(/Deployed release, November 22/);
-    expect(project?.detail).toMatch(/no customer data is processed/);
-    expect(project?.detail).toMatch(/phases 7 to 10 of the build plan are still planned/);
-    expect(projectResources("adrevora-ai").liveUrl).toBe("https://adrevora.zahidul-islam.com/");
-    expect(projectResources("adrevora-ai").links).toEqual([{
-      label: "Private repository", url: "https://github.com/Zahidulislam2222/AdRevora-AI",
-    }]);
-    expect(projectEvidence["adrevora-ai"].engagement.type).toBe("Independent build");
-    expect(projectEvidence["adrevora-ai"].document.file).toBe("adrevora-ai-technical-overview.pdf");
+    expect(portfolioConfig.projects.map(p => p.id)).toEqual(studioProjects.map(p => p.id));
+    expect(portfolioConfig.stats).toEqual([{ label: "Selected Projects", value: studioProjects.length }]);
+    for (const { id, title, pdfUrl } of portfolioConfig.projects) {
+      expect(title, id).toBe(studioProjects.find(p => p.id === id)?.name);
+      const document = projectEvidence[id].document;
+      expect(pdfUrl, id).toBe(document ? `/docs/${document.file}` : undefined);
+    }
   });
 
   it("retains the verified links found by the complete resource audit", () => {
     expect(projectResources("yuktha-wellness").liveUrl).toBe("https://yuktha.com/");
-    expect(projectResources("vitalprobe").liveUrl).toBe("https://vitalprobe.zahidul-islam.com/");
     expect(projectResources("vitalprobe").links).toContainEqual({label: "Source code", url: "https://github.com/Zahidulislam2222/vitalprobe"});
     expect(projectResources("secure-hybrid-ai-hub").links).toContainEqual({label: "Source code", url: "https://github.com/Zahidulislam2222/secure-hybrid-hub"});
-    expect(projectResources("mediconnect-v3").links).toContainEqual({label: "RAG knowledge service", url: "https://github.com/Zahidulislam2222/mediconnect-rag"});
-    expect(projectResources("kindred-grove").liveUrl).toBeUndefined();
+    expect(projectResources("mediconnect-v3").links.map(link => link.url)).toContain("https://github.com/Zahidulislam2222/mediconnect-rag");
+    expect(projectResources("two-rooms").links).toContainEqual({label: "Source code", url: "https://github.com/Zahidulislam2222/two-room-ai"});
   });
 
-  it("publishes the law firm project as an unnamed, glowing client case study", () => {
-    const project = studioProjects.find(item => item.id === "ftm-law-firm-booking");
-    expect(project?.featured).toBe(true);
-    expect(project?.imageKind).toBe("illustration");
-    expect(projectEvidence["ftm-law-firm-booking"].engagement.type).toBe("Client project");
-    expect(projectEvidence["ftm-law-firm-booking"].document?.file).toBe("ftm-law-firm-booking-technical-overview.pdf");
-    expect(read("public/docs/ftm-law-firm-booking-technical-overview.pdf").startsWith("%PDF-")).toBe(true);
-    expect(projectResources("ftm-law-firm-booking").liveUrl).toBeUndefined();
-    const publicText = JSON.stringify([project, projectEvidence["ftm-law-firm-booking"]]);
-    expect(publicText).not.toMatch(privateName("lawFirm"));
-  });
-
-  it("publishes the directory without naming the client or claiming live payments", () => {
-    const id = "local-business-directory";
-    const project = studioProjects.find(item => item.id === id);
-    expect(projectEvidence[id].engagement).toMatchObject({ type: "Client project", client: "Name withheld" });
-    expect(project?.detail).toContain("payments are verified in Stripe's test mode so far");
-    expect(projectResources(id)).toEqual({ links: [], liveUrl: undefined });
-    expect(JSON.stringify([project, projectEvidence[id], studioConfig.projectHighlights[id]]))
-      .not.toMatch(privateName("directory"));
-  });
-
-  it("publishes the business connector third, as an own build with its limits stated", () => {
-    const id = "business-connector";
-    const project = studioProjects.find(item => item.id === id);
-    expect(studioConfig.spotlight.order.indexOf(id)).toBe(2);
-    expect(projectEvidence[id].engagement.type).toBe("Independent build");
-    expect(project?.status).toContain("test accounts");
-    expect(project?.detail).toContain("no customer uses it yet");
-    expect(project?.detail).toContain("Stripe test keys only");
-    expect(projectResources(id).liveUrl).toBe("https://connect.mehzsolution.com/");
-    expect(projectResources(id).links).toContainEqual({ label: "Source code", url: "https://github.com/Zahidulislam2222/business-connector" });
+  it("never names the law firm or the directory's client", () => {
+    for (const [id, key] of [["ftm-law-firm-booking", "lawFirm"], ["local-business-directory", "directory"]]) {
+      const project = studioProjects.find(item => item.id === id);
+      expect(project?.imageKind, id).toBe("illustration");
+      expect(projectResources(id), id).toEqual({ productUrl: undefined, shopUrl: undefined, liveUrl: undefined, links: [] });
+      expect(JSON.stringify([project, projectEvidence[id]]), id).not.toMatch(privateName(key));
+    }
+    expect(projectEvidence["local-business-directory"].engagement.client).toBe("Name withheld");
   });
 
   it("points every MehZ Solution link at its own domain", () => {

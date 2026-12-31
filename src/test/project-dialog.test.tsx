@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import EngineeringStudio from "@/components/studio/EngineeringStudio";
-import { studioConfig, studioProjects } from "@/config/studio.config";
+import { orderedProjects, projectGroups, studioConfig, studioProjects, type StudioProject } from "@/config/studio.config";
 import { documentBasePath, projectEvidence } from "@/config/project-evidence.config";
 
 beforeAll(() => {
@@ -26,64 +26,60 @@ beforeAll(() => {
 });
 
 const openProject = (name: string) => {
-  fireEvent.click(screen.getByRole("link", { name: `${studioConfig.labels.readProject}: ${name}` }));
+  fireEvent.click(screen.getByRole("link", { name }));
   return screen.getByRole("dialog", { hidden: true });
 };
 
+const cardLinks = () => [...document.querySelectorAll("#projects .studio-project-grid .studio-project-open h3 a")];
+const hrefs = (links: Element[]) => links.map((link) => link.getAttribute("href"));
+const paths = (projects: readonly StudioProject[]) => projects.map((project) => `/work/${project.id}`);
+const openIndex = () =>
+  fireEvent.click(screen.getByRole("button", { name: `${studioConfig.labels.allProjects} (${orderedProjects.length})` }));
+
 describe("project dialog", () => {
-  it("opens with MehZ Solution, the portfolio, the connector, the directory and the law firm, with every glowing spotlight in the top ten", () => {
+  it("opens with the front group, our two products first, and lights up the first five", () => {
     render(<EngineeringStudio />);
+    expect(hrefs(cardLinks())).toEqual(paths(projectGroups[0].projects));
     const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
     const names = cards.map((card) => card.querySelector("h3")?.textContent);
-    expect(names[0]).toBe("MehZ Solution");
-    expect(names[1]).toBe("Engineering Portfolio");
-    expect(names[2]).toBe("Business Connector");
-    expect(names[3]).toBe("Local Business Directory");
-    expect(names[4]).toBe("Law Firm Speed, CRM & Booking");
-    for (const id of studioConfig.spotlight.glow) {
-      const name = studioProjects.find((project) => project.id === id)!.name;
-      const index = names.indexOf(name);
-      expect(index, id).toBeGreaterThanOrEqual(0);
-      expect(index, id).toBeLessThan(10);
-      expect(cards[index].classList.contains("is-spotlight"), id).toBe(true);
-      expect(within(cards[index] as HTMLElement).getByText(studioConfig.labels.spotlightLabel)).toBeInTheDocument();
+    expect(names.slice(0, 2)).toEqual(["ReplyLatch", "VoiceBridge"]);
+    cards.forEach((card, i) => {
+      const glows = studioConfig.spotlight.glow.includes(projectGroups[0].projects[i].id);
+      expect(card.classList.contains("is-spotlight"), names[i]!).toBe(glows);
+      expect(within(card as HTMLElement).queryAllByText(studioConfig.labels.spotlightLabel), names[i]!).toHaveLength(glows ? 1 : 0);
+    });
+  });
+
+  it("shows each card's kind, client, result and state", () => {
+    render(<EngineeringStudio />);
+    for (const [i, project] of projectGroups[0].projects.entries()) {
+      const card = cardLinks()[i].closest(".studio-project-card")!;
+      expect(cardLinks()[i]).toHaveAccessibleName(project.name);
+      const { type, client } = projectEvidence[project.id].engagement;
+      expect(card.querySelector(".studio-project-meta span:last-child")?.textContent, project.id).toBe(type);
+      expect(card.querySelector(".studio-project-evidence p")?.textContent, project.id).toBe(project.proof);
+      expect(card.querySelector(".studio-project-evidence strong")?.textContent, project.id).toBe(project.status);
+      expect(card.querySelector(".studio-project-client")?.textContent ?? "", project.id).toBe(client ? `${studioConfig.labels.clientLabel}${client}` : "");
     }
-    expect(document.querySelectorAll("#projects .studio-project-grid .is-spotlight")).toHaveLength(studioConfig.spotlight.glow.length);
   });
 
-  it("alternates one independent build and one client project after the first five until client work runs out", () => {
+  it("keeps the published order in the full index", () => {
     render(<EngineeringStudio />);
-    const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-card")];
-    // Owner decisions, December 20 and 21, 2026: five fixed places, then strict alternation.
-    const names = cards.map((card) => card.querySelector("h3")?.textContent);
-    const type = (name: string | null | undefined) =>
-      projectEvidence[studioProjects.find((project) => project.name === name)!.id].engagement.type;
-    const rest = names.slice(5).map(type);
-    const clientsLeft = rest.filter((t) => t === "Client project").length;
-    const paired = rest.slice(0, clientsLeft * 2);
-    paired.forEach((t, i) => expect(t, `${i + 6}: ${names[i + 5]}`).toBe(i % 2 === 0 ? "Independent build" : "Client project"));
-  });
-
-  it("shows the same order in the home cards and the full index", () => {
-    render(<EngineeringStudio />);
-    const order = studioConfig.spotlight.order.map((id) => `/work/${id}`);
-    const cards = [...document.querySelectorAll("#projects .studio-project-grid .studio-project-open")];
-    expect(cards.map((card) => card.getAttribute("href"))).toEqual(order.slice(0, studioConfig.spotlight.homeCards));
-    const index = [...document.querySelectorAll("#studio-project-index a")];
-    expect(index.map((row) => row.getAttribute("href"))).toEqual(order);
+    openIndex();
+    expect(hrefs([...document.querySelectorAll("#studio-project-index a")])).toEqual(paths(orderedProjects));
   });
 
   it("keeps the glow on a spotlight project's dialog only", () => {
     render(<EngineeringStudio />);
-    expect(openProject("Multi-Site Follow-up")).toHaveClass("is-spotlight");
+    expect(openProject("VoiceBridge")).toHaveClass("is-spotlight");
     fireEvent.click(screen.getByRole("button", { name: studioConfig.labels.closeProject, hidden: true }));
-    expect(openProject("VoiceBridge")).not.toHaveClass("is-spotlight");
+    expect(openProject("Solvane")).not.toHaveClass("is-spotlight");
   });
 
   it("identifies client artwork honestly and preserves details when an image fails", () => {
     render(<EngineeringStudio />);
-    const dialog = openProject("Campaign operations");
-    const image = within(dialog).getByRole("img", { name: /^Illustration of Campaign operations/, hidden: true });
+    const dialog = openProject("Paid booking for a law firm");
+    const image = within(dialog).getByRole("img", { name: /^Illustration of /, hidden: true });
     expect(image.closest(".studio-project-artwork")).toBeTruthy();
     expect(dialog.querySelector(".studio-browser-bar")).toBeNull();
     expect(within(dialog).getByText(studioConfig.labels.imageLabels.illustration)).toBeInTheDocument();
@@ -92,88 +88,87 @@ describe("project dialog", () => {
     expect(within(dialog).getByText(/Fine Touch Marketing/)).toBeInTheDocument();
   });
 
-  it("shows a real website capture in its browser frame", () => {
+  it("shows real pictures without an illustration label, websites in a browser frame", () => {
     render(<EngineeringStudio />);
-    const dialog = openProject("VoiceBridge");
-    const image = within(dialog).getByRole("img", { name: "VoiceBridge public voice-agent website", hidden: true });
-    expect(image.closest(".studio-project-capture")).toBeTruthy();
-    expect(dialog.querySelector(".studio-browser-bar")).toBeTruthy();
-    expect(within(dialog).queryByText(studioConfig.labels.imageLabels.illustration)).toBeNull();
+    const product = openProject("VoiceBridge");
+    expect(product.querySelector(".studio-dialog-media .studio-project-artwork img")).toBeTruthy();
+    expect(product.querySelector(".studio-image-kind-label")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: studioConfig.labels.closeProject, hidden: true }));
+    openIndex();
+    fireEvent.click(document.querySelector('#studio-project-index a[href="/work/chronos"]')!);
+    const website = screen.getByRole("dialog", { hidden: true });
+    expect(website.querySelector(".studio-project-capture .studio-browser-bar")).toBeTruthy();
+    expect(website.querySelector(".studio-image-kind-label")).toBeNull();
   });
 
-  it("makes non-featured tooling images accessible from the complete index", () => {
+  it("puts the product page first and offers a look and the shop beside it", () => {
     render(<EngineeringStudio />);
-    fireEvent.click(screen.getByRole("button", { name: `${studioConfig.labels.allProjects} (${studioProjects.length})` }));
-    fireEvent.click(screen.getByRole("link", { name: /EmailFinder.*Local CLI/ }));
-    const dialog = screen.getByRole("dialog", { hidden: true });
-    expect(within(dialog).getByRole("img", { name: "EmailFinder actual command-line help", hidden: true })).toBeInTheDocument();
-    expect(within(dialog).getByText(studioConfig.labels.imageLabels.reference)).toBeInTheDocument();
-  });
-  it("shows AdRevora's private GitHub link and the actual live subdomain", () => {
-    render(<EngineeringStudio />);
-    fireEvent.click(screen.getByRole("button", { name: `${studioConfig.labels.allProjects} (${studioProjects.length})` }));
-    fireEvent.click(screen.getByRole("link", { name: /AdRevora AI.*Deployed release, November 22/ }));
-    const dialog = screen.getByRole("dialog", { hidden: true });
-    expect(within(dialog).getByRole("link", { name: /GitHub.*Private repository/, hidden: true }))
-      .toHaveAttribute("href", "https://github.com/Zahidulislam2222/AdRevora-AI");
-    expect(within(dialog).getByRole("link", { name: /Live website.*adrevora.zahidul-islam.com/, hidden: true }))
-      .toHaveAttribute("href", "https://adrevora.zahidul-islam.com/");
+    const dialog = openProject("ReplyLatch");
+    const { productLabel, liveLabels, shopLabel } = studioConfig.labels;
+    const links = [...dialog.querySelectorAll(".studio-dialog-top-links a")];
+    expect(links.map((link) => link.querySelector(".studio-link-label span")?.textContent)).toEqual([productLabel, liveLabels["My product"], shopLabel]);
+    expect(hrefs(links)).toEqual(["https://mehzsolution.com/software/replylatch/", "https://replylatch.mehzsolution.com/", "https://zahidul2.gumroad.com/l/replylatch"]);
+    expect(links.map((link) => link.classList.contains("primary"))).toEqual([true, false, false]);
+    for (const link of links) expect(link).toHaveAttribute("target", "_blank");
   });
 
-  it("shows client, problems solved and the PDF link", () => {
+  it("tells problem, solution, result, cases and limit in that order, then the PDF", () => {
     render(<EngineeringStudio />);
-    const dialog = openProject("Campaign operations");
-    const evidence = projectEvidence["ftm-social-media"];
-    expect(within(dialog).getByText(studioConfig.labels.engagement)).toBeInTheDocument();
-    expect(within(dialog).getByText(/Fine Touch Marketing/)).toBeInTheDocument();
-    expect(within(dialog).getByText(studioConfig.labels.problemsFixed)).toBeInTheDocument();
+    const project = studioProjects.find(({ id }) => id === "local-business-directory")!;
+    const evidence = projectEvidence[project.id];
+    const dialog = openProject(project.name);
+    const text = dialog.textContent!;
+    const steps = [project.proof, project.status, evidence.engagement.detail, project.problem.split("\n\n")[0], project.detail.split("\n\n")[0],
+      evidence.challenges[0].problem, project.limit!, evidence.document!.label, project.evidence];
+    const places = steps.map((step) => text.indexOf(step));
+    expect(places.every((place) => place >= 0), JSON.stringify(places)).toBe(true);
+    expect([...places].sort((a, b) => a - b)).toEqual(places);
     expect(dialog.querySelectorAll(".studio-dialog-challenges li")).toHaveLength(evidence.challenges.length);
     const first = dialog.querySelector(".studio-ba-case");
     expect(first?.querySelector(".studio-ba-panel.before")?.textContent).toContain(evidence.challenges[0].problem);
     expect(first?.querySelector(".studio-ba-panel.after")?.textContent).toContain(evidence.challenges[0].result);
     expect(first?.querySelector(".studio-ba-fix")?.textContent).toContain(evidence.challenges[0].fix);
-    expect(first?.querySelector(".studio-ba-panel.before")?.textContent).toContain(studioConfig.labels.problem);
-    expect(first?.querySelector(".studio-ba-panel.after")?.textContent).toContain(studioConfig.labels.result);
-    const pdf = within(dialog).getByRole("link", { name: new RegExp(evidence.document.label.replace(/[()]/g, "\\$&")), hidden: true });
-    expect(pdf).toHaveAttribute("href", `${documentBasePath}${evidence.document.file}`);
+    const pdf = within(dialog).getByRole("link", { name: evidence.document!.label, hidden: true });
+    expect(pdf).toHaveAttribute("href", `${documentBasePath}${evidence.document!.file}`);
   });
 
-  it("renders every social profile as a new-tab link in the footer", () => {
+  it("leads from the footer to the studio, its software and the page for agencies", () => {
     render(<EngineeringStudio />);
-    const list = screen.getByRole("list", { name: studioConfig.labels.socialLabel });
+    const list = screen.getByRole("list", { name: studioConfig.labels.agencyLabel });
     const links = within(list).getAllByRole("link");
-    expect(links).toHaveLength(studioConfig.socialProfiles.length);
-    for (const [i, link] of links.entries()) {
-      expect(link).toHaveAttribute("href", studioConfig.socialProfiles[i].href);
+    expect(hrefs(links)).toEqual(studioConfig.agency.links.map((link) => link.href));
+    for (const link of links) {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link.getAttribute("rel")).toContain("noopener");
     }
   });
 
-  it("Client work filter shows only client projects", () => {
+  it("filters by kind of project and keeps smaller builds in the full list", () => {
     render(<EngineeringStudio />);
-    fireEvent.click(screen.getByRole("button", { name: studioConfig.labels.clientFilter }));
-    const cards = screen.getAllByRole("link", { name: new RegExp(`^${studioConfig.labels.readProject}: `) });
-    const clientCount = Object.values(projectEvidence).filter((e) => e.engagement.type === "Client project").length;
-    expect(cards).toHaveLength(clientCount);
-    expect(screen.getByRole("link", { name: `${studioConfig.labels.readProject}: Incident Response & Recovery` })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: `${studioConfig.labels.readProject}: Chronos` })).toBeNull();
-  });
-
-  it("links every card and index row to its crawlable case-study page", () => {
-    render(<EngineeringStudio />);
-    for (const card of screen.getAllByRole("link", { name: new RegExp(`^${studioConfig.labels.readProject}: `) })) {
-      const project = studioProjects.find((item) => card.getAttribute("aria-label")?.endsWith(`: ${item.name}`))!;
-      expect(card).toHaveAttribute("href", `/work/${project.id}`);
-    }
-    const index = document.getElementById("studio-project-index")!;
-    expect([...index.querySelectorAll("a")].map((row) => row.getAttribute("href")).sort())
-      .toEqual(studioProjects.map((project) => `/work/${project.id}`).sort());
+    const [selected, products, clients, builds] = studioConfig.labels.filters;
+    const show = (name: string) => {
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+      return hrefs(cardLinks());
+    };
+    const ofType = (type: string, projects = orderedProjects) =>
+      paths(projects.filter((project) => projectEvidence[project.id].engagement.type === type));
+    expect(show(products)).toEqual(["/work/replylatch", "/work/voicebridge"]);
+    expect(show(clients)).toEqual(ofType("Client project"));
+    expect(show(clients)).toHaveLength(9);
+    const larger = projectGroups.slice(0, 2).flatMap((group) => group.projects);
+    expect(show(builds)).toEqual(ofType("Independent build", larger));
+    expect(show(selected)).toEqual(paths(projectGroups[0].projects));
+    expect(document.querySelector(".studio-result-count")?.textContent).toContain("09");
+    // Nine cards leave a free place, which leads to the Work page; an even number leaves none.
+    expect(document.querySelector(".studio-project-more a")).toHaveAttribute("href", "/work");
+    show(products);
+    expect(document.querySelector(".studio-project-more")).toBeNull();
   });
 
   it("opens the dialog on a plain click but leaves modified clicks to the browser", () => {
     render(<EngineeringStudio />);
-    const card = screen.getByRole("link", { name: `${studioConfig.labels.readProject}: VoiceBridge` });
+    const card = screen.getByRole("link", { name: "VoiceBridge" });
     const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
     let leftToBrowser = false;
     // Record the app's decision, then stop jsdom, which cannot open a new tab.

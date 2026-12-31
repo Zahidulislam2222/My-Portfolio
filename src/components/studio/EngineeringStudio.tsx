@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 import { motion, useScroll } from "framer-motion";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
@@ -15,6 +14,8 @@ import {
   Copy,
   FileText,
   Github,
+  Globe,
+  Handshake,
   Layers3,
   Linkedin,
   Mail,
@@ -22,6 +23,7 @@ import {
   Phone,
   Menu,
   Network,
+  Package,
   Plus,
   Wrench,
   X,
@@ -29,6 +31,7 @@ import {
 import {
   studioConfig as config,
   orderedProjects,
+  projectGroups,
   projectResources,
   type StudioProject,
 } from "@/config/studio.config";
@@ -36,11 +39,10 @@ import {
   documentBasePath,
   projectEvidence,
 } from "@/config/project-evidence.config";
-import { projectPath } from "@/config/seo.config";
+import { projectPath, seo } from "@/config/seo.config";
 import "./studio.css";
 import HeroShowcase from "./HeroShowcase";
 import ExpertiseMarquee from "./ExpertiseMarquee";
-import BrandIcon from "./BrandIcon";
 
 function Reveal({
   children,
@@ -63,8 +65,9 @@ function Reveal({
   );
 }
 
-// Off the home page, section links point back to "/" and the brand goes home.
-export function StudioNavigation({ base = "" }: { base?: string }) {
+// Off the home page, section links point back to "/" and the brand goes home. A page without
+// the contact block (404) sends its contact links to the home page too.
+export function StudioNavigation({ base = "", contact = "#contact" }: { base?: string; contact?: string }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const { scrollYProgress } = useScroll();
@@ -88,12 +91,12 @@ export function StudioNavigation({ base = "" }: { base?: string }) {
           <a
             className="studio-brand"
             href={base ? "/" : "#home"}
-            aria-label={`${config.identity.name}, ${config.labels.home}`}
           >
             <img className="studio-avatar" src={config.portrait.small} alt="" width={38} height={38} />
             <span>
               {config.identity.name}
               <small>{config.labels.identityRole}</small>
+              <span className="sr-only">, {config.labels.home}</span>
             </span>
           </a>
           <nav
@@ -107,7 +110,7 @@ export function StudioNavigation({ base = "" }: { base?: string }) {
             ))}
           </nav>
           <div className="studio-nav-actions">
-            <a href="#contact" className="studio-contact-link">
+            <a href={contact} className="studio-contact-link">
               {config.labels.talk} <ArrowUpRight size={17} />
             </a>
             <button
@@ -134,7 +137,7 @@ export function StudioNavigation({ base = "" }: { base?: string }) {
               <ArrowUpRight size={18} />
             </a>
           ))}
-          <a href="#contact" onClick={() => setOpen(false)}>
+          <a href={contact} onClick={() => setOpen(false)}>
             {config.labels.talk} <ArrowUpRight size={18} />
           </a>
         </nav>
@@ -150,9 +153,15 @@ export function StudioNavigation({ base = "" }: { base?: string }) {
 const isSpotlight = (project: StudioProject) =>
   config.spotlight.glow.includes(project.id);
 
-const homeCardIds = new Set(
-  orderedProjects.slice(0, config.spotlight.homeCards).map((project) => project.id),
-);
+const projectKind = (project: StudioProject) =>
+  projectEvidence[project.id].engagement.type;
+
+// Drawn covers say so. Screenshots and product covers show the real software and need no label.
+export function ImageKindLabel({ project }: { project: StudioProject }) {
+  const labels: Partial<Record<StudioProject["imageKind"], string>> = config.labels.imageLabels;
+  const label = project.image && labels[project.imageKind];
+  return label ? <span className="studio-image-kind-label">{label}</span> : null;
+}
 
 // 720px variants come from scripts/make_web_images.py; originals stay the large source.
 const cardVariant = (image: string) => image.replace(/\.(webp|png)$/, "-720.webp");
@@ -208,7 +217,7 @@ export function ProjectVisual({
           <span>↗</span>
         </div>
         <div className="art-terminal-body">
-          <span className="art-terminal-command">$ vitalprobe</span>
+          <span className="art-terminal-command">$ {config.visual.terminal.command}</span>
           {config.visual.terminal.lines.map((line, i) => (
             <p key={line}>
               <span>0{i + 1}</span>
@@ -280,6 +289,33 @@ const openInPage =
     onProject(project);
   };
 
+function Paragraphs({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("\n\n").map((paragraph) => (
+        <p className="studio-dialog-detail" key={paragraph}>{paragraph}</p>
+      ))}
+    </>
+  );
+}
+
+function OutsideLink({ href, label, primary = false }: { href: string; label: string; primary?: boolean }) {
+  return (
+    <a
+      className={`studio-button ${primary ? "primary" : "secondary"}`}
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <span className="studio-link-label">
+        <span>{label}</span>
+        <span className="studio-link-host">{new URL(href).hostname}</span>
+      </span>
+      <ArrowUpRight size={17} />
+    </a>
+  );
+}
+
 // Shared by the in-page dialog (h2 title, h3 sections) and the case-study page (h1 title, h2 sections).
 export function ProjectCaseBody({
   project,
@@ -288,129 +324,134 @@ export function ProjectCaseBody({
   project: StudioProject;
   section: "h2" | "h3";
 }) {
-  const resources = projectResources(project.id);
+  const { productUrl, liveUrl, shopUrl, links } = projectResources(project.id);
   const evidence = projectEvidence[project.id];
   return (
     <>
       <p className="studio-dialog-summary">{project.summary}</p>
+      {(productUrl || liveUrl || shopUrl) && (
+        <div className="studio-dialog-links studio-dialog-top-links">
+          {productUrl && <OutsideLink href={productUrl} label={config.labels.productLabel} primary />}
+          {liveUrl && (
+            <OutsideLink href={liveUrl} label={config.labels.liveLabels[evidence.engagement.type]} primary={!productUrl} />
+          )}
+          {shopUrl && <OutsideLink href={shopUrl} label={config.labels.shopLabel} />}
+        </div>
+      )}
       {project.image && (
         <div className="studio-dialog-media">
           <ProjectVisual key={project.id} project={project} />
-          {project.imageKind !== "screenshot" && (
-            <span className="studio-image-kind-label">
-              {config.labels.imageLabels[project.imageKind]}
-            </span>
-          )}
+          <ImageKindLabel project={project} />
         </div>
       )}
+      <div className="studio-dialog-proof">
+        <span>{config.labels.buildLabel}</span>
+        <p>{project.proof}</p>
+      </div>
       <div className="studio-dialog-status">
         <span>{config.labels.projectStatus}</span>
         <p>{project.status}</p>
       </div>
-      {evidence && (
-        <div className="studio-dialog-engagement">
-          <span>{config.labels.engagement}</span>
-          <p>
-            <strong>{evidence.engagement.type}</strong>
-            {evidence.engagement.client && (
-              <> · {evidence.engagement.client}</>
-            )}
-          </p>
-          <p>{evidence.engagement.detail}</p>
-        </div>
-      )}
+      <div className="studio-dialog-engagement">
+        <span>{config.labels.engagement}</span>
+        <p>
+          <strong>{evidence.engagement.type}</strong>
+          {evidence.engagement.client && (
+            <> · {evidence.engagement.client}</>
+          )}
+        </p>
+        <p>{evidence.engagement.detail}</p>
+      </div>
+      <Section>{config.labels.problemHeading}</Section>
+      <Paragraphs text={project.problem} />
       <Section>{config.labels.projectScope}</Section>
-      <p className="studio-dialog-detail">{project.detail}</p>
+      <Paragraphs text={project.detail} />
+      {project.why && (
+        <>
+          <Section>{config.labels.whyHeading}</Section>
+          <Paragraphs text={project.why} />
+        </>
+      )}
       <div className="studio-tags">
         {project.stack.map((tag) => (
           <span key={tag}>{tag}</span>
         ))}
       </div>
-      {evidence && (
-        <>
-          <div className="studio-ba-heading">
-            <Section>{config.labels.problemsFixed}</Section>
-            <p>{config.labels.problemsIntro}</p>
-          </div>
-          <ol className="studio-dialog-challenges">
-            {evidence.challenges.map((item, index) => (
-              <li key={item.problem} className="studio-ba-case">
-                <span className="studio-ba-index">
-                  {config.labels.caseLabel}{" "}
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className="studio-ba-pair">
-                  <div className="studio-ba-panel before">
-                    <span className="studio-ba-label">
-                      <CircleAlert size={14} aria-hidden="true" />
-                      {config.labels.problem}
-                    </span>
-                    <p>{item.problem}</p>
-                  </div>
-                  <span className="studio-ba-arrow" aria-hidden="true">
-                    <ArrowRight size={18} />
-                  </span>
-                  <div className="studio-ba-panel after">
-                    <span className="studio-ba-label">
-                      <CircleCheck size={14} aria-hidden="true" />
-                      {config.labels.result}
-                    </span>
-                    <p>{item.result}</p>
-                  </div>
-                </div>
-                <div className="studio-ba-fix">
-                  <span className="studio-ba-label">
-                    <Wrench size={14} aria-hidden="true" />
-                    {config.labels.fix}
-                  </span>
-                  <p>{item.fix}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-      <div className="studio-dialog-links">
-        {evidence?.document && (
-          <a
-            className="studio-button secondary"
-            href={`${documentBasePath}${evidence.document.file}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <FileText size={16} />
-            {evidence.document.label}
-            <ArrowUpRight size={15} />
-          </a>
-        )}
-        {resources.links.map((link) => (
-          <a
-            className="studio-button secondary"
-            key={link.url}
-            href={link.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Github size={16} />
-            <span>{config.labels.sourceLabel} · {link.label}</span>
-            <ArrowUpRight size={15} />
-          </a>
-        ))}
-        {resources.liveUrl && (
-          <a
-            className="studio-button primary"
-            href={resources.liveUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <span className="studio-link-label">
-              <span>{config.labels.liveLabel}</span>
-              <span className="studio-link-host">{new URL(resources.liveUrl).hostname}</span>
-            </span>
-            <ArrowUpRight size={17} />
-          </a>
-        )}
+      <div className="studio-ba-heading">
+        <Section>{config.labels.problemsFixed}</Section>
+        <p>{config.labels.problemsIntro}</p>
       </div>
+      <ol className="studio-dialog-challenges">
+        {evidence.challenges.map((item, index) => (
+          <li key={item.problem} className="studio-ba-case">
+            <span className="studio-ba-index">
+              {config.labels.caseLabel}{" "}
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div className="studio-ba-pair">
+              <div className="studio-ba-panel before">
+                <span className="studio-ba-label">
+                  <CircleAlert size={14} aria-hidden="true" />
+                  {config.labels.problem}
+                </span>
+                <p>{item.problem}</p>
+              </div>
+              <span className="studio-ba-arrow" aria-hidden="true">
+                <ArrowRight size={18} />
+              </span>
+              <div className="studio-ba-panel after">
+                <span className="studio-ba-label">
+                  <CircleCheck size={14} aria-hidden="true" />
+                  {config.labels.result}
+                </span>
+                <p>{item.result}</p>
+              </div>
+            </div>
+            <div className="studio-ba-fix">
+              <span className="studio-ba-label">
+                <Wrench size={14} aria-hidden="true" />
+                {config.labels.fix}
+              </span>
+              <p>{item.fix}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {project.limit && (
+        <div className="studio-dialog-limit">
+          <span>{config.labels.limitLabel}</span>
+          <p>{project.limit}</p>
+        </div>
+      )}
+      {(evidence.document || links.length > 0) && (
+        <div className="studio-dialog-links">
+          {evidence.document && (
+            <a
+              className="studio-button secondary"
+              href={`${documentBasePath}${evidence.document.file}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <FileText size={16} />
+              {evidence.document.label}
+              <ArrowUpRight size={15} />
+            </a>
+          )}
+          {links.map((link) => (
+            <a
+              className="studio-button secondary"
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Github size={16} />
+              <span>{config.labels.sourceLabel} · {link.label}</span>
+              <ArrowUpRight size={15} />
+            </a>
+          ))}
+        </div>
+      )}
       <p className="studio-dialog-evidence">
         {config.labels.referenceLabel}: {project.evidence}
       </p>
@@ -470,6 +511,17 @@ function ProjectDialog({
   );
 }
 
+// Which projects each filter shows. "Selected" is the front group; the rest go by kind of project.
+const listed = projectGroups.flatMap((group) => group.projects.map((project) => ({ project, group: group.id })));
+const [selectedFilter, productFilter, clientFilter, buildFilter] = config.labels.filters;
+const filtered: Record<(typeof config.labels.filters)[number], StudioProject[]> = {
+  [selectedFilter]: listed.filter(({ group }) => group === "front").map(({ project }) => project),
+  [productFilter]: listed.filter(({ project }) => projectKind(project) === "My product").map(({ project }) => project),
+  [clientFilter]: listed.filter(({ project }) => projectKind(project) === "Client project").map(({ project }) => project),
+  // Smaller builds stay in the full list and on the Work page.
+  [buildFilter]: listed.filter(({ project, group }) => projectKind(project) === "Independent build" && group !== "archive").map(({ project }) => project),
+};
+
 function WorkSection({
   onProject,
 }: {
@@ -479,17 +531,7 @@ function WorkSection({
     config.labels.filters[0],
   );
   const [indexOpen, setIndexOpen] = useState(false);
-  const clientView = filter === config.labels.clientFilter;
-  const matches = orderedProjects.filter((project) =>
-    filter === config.labels.filters[0]
-      ? true
-      : clientView
-        ? projectEvidence[project.id]?.engagement.type === "Client project"
-        : project.category === filter,
-  );
-  const featured = clientView
-    ? matches
-    : matches.filter((project) => homeCardIds.has(project.id));
+  const cards = filtered[filter];
   return (
     <section id="projects" className="studio-section studio-shell">
       <Reveal className="studio-section-heading">
@@ -517,22 +559,18 @@ function WorkSection({
           ))}
         </div>
         <span className="studio-result-count" aria-live="polite">
-          {String(matches.length).padStart(2, "0")}{" "}
+          {String(cards.length).padStart(2, "0")}{" "}
           {config.labels.projectsCount}
         </span>
       </div>
       <div className="studio-project-grid">
-        {featured.map((project, i) => (
+        {cards.map((project, i) => (
           <Reveal
             key={project.id}
             className={`studio-project-card${isSpotlight(project) ? " is-spotlight" : ""}`}
           >
-            <a
-              className="studio-project-open"
-              href={projectPath(project)}
-              onClick={openInPage(project, onProject)}
-              aria-label={`${config.labels.readProject}: ${project.name}`}
-            >
+            {/* The link is the title; its ::after stretches over the whole card, so its name stays short. */}
+            <div className="studio-project-open">
               <div className="studio-project-media">
                 <ProjectVisual project={project} />
                 <span className="studio-project-number">
@@ -551,19 +589,19 @@ function WorkSection({
                     {config.labels.illustration}
                   </span>
                 )}
-                {project.image && project.imageKind !== "screenshot" && (
-                  <span className="studio-image-kind-label">
-                    {config.labels.imageLabels[project.imageKind]}
-                  </span>
-                )}
+                <ImageKindLabel project={project} />
               </div>
               <div className="studio-project-meta">
                 <span>{project.domain}</span>
-                <span>{project.category}</span>
+                <span>{projectKind(project)}</span>
               </div>
-              <h3>{project.name}</h3>
+              <h3>
+                <a href={projectPath(project)} onClick={openInPage(project, onProject)}>
+                  {project.name}
+                </a>
+              </h3>
               <p>{project.summary}</p>
-              {projectEvidence[project.id]?.engagement.client && (
+              {projectEvidence[project.id].engagement.client && (
                 <p className="studio-project-client">
                   <span>{config.labels.clientLabel}</span>
                   {projectEvidence[project.id].engagement.client}
@@ -573,10 +611,7 @@ function WorkSection({
                 <span className="studio-eyebrow">
                   {config.labels.buildLabel}
                 </span>
-                <p>
-                  {config.projectHighlights[project.id] ??
-                    projectEvidence[project.id]?.engagement.detail}
-                </p>
+                <p>{project.proof}</p>
                 <span className="studio-eyebrow">
                   {config.labels.deliveryLabel}
                 </span>
@@ -587,9 +622,25 @@ function WorkSection({
                   <span key={tag}>{tag}</span>
                 ))}
               </div>
-            </a>
+            </div>
           </Reveal>
         ))}
+        {/* Fills the free half of an odd last row and leads to the Work page. */}
+        {cards.length % 2 === 1 && (
+          <Reveal className="studio-project-more">
+            <a href={seo.work.path}>
+              <span className="studio-eyebrow">
+                {orderedProjects.length} {config.labels.moreEyebrow}
+              </span>
+              <strong>{config.labels.moreTitle}</strong>
+              <span>{config.labels.moreText}</span>
+              <span className="studio-text-link">
+                {config.labels.allWork}
+                <ArrowUpRight size={18} />
+              </span>
+            </a>
+          </Reveal>
+        )}
       </div>
       <div className="studio-index-toggle">
         <button
@@ -599,7 +650,7 @@ function WorkSection({
           aria-controls="studio-project-index"
         >
           {indexOpen ? config.labels.lessProjects : config.labels.allProjects}
-          <span>({matches.length})</span>
+          <span>({orderedProjects.length})</span>
           {indexOpen ? <X size={18} /> : <Plus size={18} />}
         </button>
       </div>
@@ -611,10 +662,10 @@ function WorkSection({
         <div className="studio-index-heading">
           <span>{config.labels.index}</span>
           <span>
-            {matches.length} {config.labels.allCount}
+            {orderedProjects.length} {config.labels.allCount}
           </span>
         </div>
-        {matches.map((project, i) => (
+        {orderedProjects.map((project, i) => (
           <a key={project.id} href={projectPath(project)} onClick={openInPage(project, onProject)}>
             <span className="studio-index-number">
               {String(i + 1).padStart(2, "0")}
@@ -623,7 +674,7 @@ function WorkSection({
               <strong>{project.name}</strong>
               <small>{project.status}</small>
             </span>
-            <span className="studio-index-category">{project.category}</span>
+            <span className="studio-index-category">{projectKind(project)}</span>
             <ArrowUpRight size={21} />
           </a>
         ))}
@@ -633,7 +684,7 @@ function WorkSection({
 }
 
 function ExpertiseSection() {
-  const icons = { brain: BrainCircuit, layers: Layers3, network: Network };
+  const icons = { layers: Layers3, network: Network, wrench: Wrench };
   return (
     <section id="skills" className="studio-section studio-expertise">
       <div className="studio-shell">
@@ -868,15 +919,14 @@ function AboutSection() {
               ))}
             </dl>
           </details>
+          <details className="studio-commitments studio-site-note">
+            <summary>
+              {config.labels.siteLabel}
+              <Plus size={16} aria-hidden="true" />
+            </summary>
+            <p>{config.labels.siteText}</p>
+          </details>
           <div className="studio-about-links">
-            <a
-              className="studio-text-link"
-              href={config.identity.resumeUrl}
-              download
-            >
-              {config.labels.resume}
-              <ArrowDown size={17} />
-            </a>
             <a
               className="studio-text-link"
               href={config.socials.linkedin}
@@ -914,6 +964,7 @@ export function ContactSection({ base = "" }: { base?: string }) {
     whatsapp: MessageCircle,
     github: Github,
   };
+  const agencyIcons = { website: Globe, software: Package, agencies: Handshake };
   return (
     <footer id="contact" className="studio-contact">
       <div className="studio-shell">
@@ -991,38 +1042,6 @@ export function ContactSection({ base = "" }: { base?: string }) {
           <div className="studio-social">
             <div className="studio-social-head">
               <span className="studio-eyebrow">
-                {config.labels.socialEyebrow}
-              </span>
-              <p>{config.labels.socialIntro}</p>
-            </div>
-            <ul
-              className="studio-social-list"
-              aria-label={config.labels.socialLabel}
-            >
-              {config.socialProfiles.map((profile) => (
-                <li key={profile.id}>
-                  <a
-                    href={profile.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-brand={profile.id}
-                  >
-                    <span className="studio-social-icon">
-                      <BrandIcon id={profile.id} />
-                    </span>
-                    <span className="studio-social-copy">
-                      <strong>{profile.label}</strong>
-                      <span>{profile.handle}</span>
-                    </span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="studio-social">
-            <div className="studio-social-head">
-              <span className="studio-eyebrow">
                 {config.labels.agencyEyebrow}
               </span>
               <p>{config.labels.agencyIntro}</p>
@@ -1031,25 +1050,23 @@ export function ContactSection({ base = "" }: { base?: string }) {
               className="studio-social-list"
               aria-label={config.labels.agencyLabel}
             >
-              {config.agency.profiles.map((profile) => (
-                <li key={profile.id}>
-                  <a
-                    href={profile.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-brand={profile.id}
-                  >
-                    <span className="studio-social-icon">
-                      <BrandIcon id={profile.id} />
-                    </span>
-                    <span className="studio-social-copy">
-                      <strong>{profile.label}</strong>
-                      <span>{profile.handle}</span>
-                    </span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
+              {config.agency.links.map((link) => {
+                const Icon = agencyIcons[link.id];
+                return (
+                  <li key={link.id}>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      <span className="studio-social-icon">
+                        <Icon size={20} aria-hidden="true" />
+                      </span>
+                      <span className="studio-social-copy">
+                        <strong>{link.label}</strong>
+                        <span>{link.handle}</span>
+                      </span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </Reveal>

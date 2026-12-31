@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-// Per-project engagement, problem→fix history and public technical document.
-// Evidence combines audited technical overviews and dated project release records.
-// October 10 case studies reconcile later delivery facts without editing Google Docs.
-// Keep the documents' own limits: scope stays accurate,
-// and the incident-response client stays anonymous.
+// For each project: who it is for, two or three things that went wrong and how they ended,
+// and the public document. Facts come from the project documents and dated release records.
+// Clients who asked for it, and the client of the security rescue, stay anonymous.
 
 const challengeSchema = z.object({
   problem: z.string().min(1),
@@ -14,12 +12,13 @@ const challengeSchema = z.object({
 
 const evidenceSchema = z.object({
   engagement: z.object({
-    type: z.enum(["Client project", "Independent build"]),
+    // "My product" is on sale at mehzsolution.com.
+    type: z.enum(["My product", "Client project", "Independent build"]),
     client: z.string().optional(),
     detail: z.string().min(1),
   }),
   challenges: z.array(challengeSchema).min(2).max(3),
-  // Optional only where no public document matches the verified scope (see the evidence test).
+  // Optional only where no public document matches the page (see the evidence test).
   document: z
     .object({
       label: z.string().min(1),
@@ -33,259 +32,330 @@ export type ProjectEvidence = z.infer<typeof evidenceSchema>;
 export const documentBasePath = "/docs/";
 
 export const projectEvidence = z.record(evidenceSchema).parse({
-  "mehz-solution": {
+  "replylatch": {
     "engagement": {
-      "type": "Independent build",
-      "detail": "The website of my own agency, MehZ Solution: designed, built and run by me on the shared server."
+      "type": "My product",
+      "detail": "For businesses that get requests from a website form and answer too late. Agencies can run it for their own customers with a separate licence."
     },
     "challenges": [
       {
-        "problem": "Sign-in answered faster for emails without an account, so timing revealed who was a client.",
-        "fix": "Every sign-in now runs exactly one Argon2 check on the blocking pool, whether or not the account exists.",
-        "result": "Unit, integration and API walk-through tests assert the same error for both cases, and the code always runs one password-hash check."
+        "problem": "A fresh installation never sent its first message. The ready-made rule wrote an email, and the person had only left a phone number.",
+        "fix": "Connecting SMS now turns that rule into an SMS rule, and the page shows which channel can reach whom.",
+        "result": "Installed again from the download, the way a buyer does it: 41 of 41 checks instead of 35, and the first message left about one second after the form."
       },
       {
-        "problem": "Through the CDN the hero film could not be seeked: a byte-range request returned the whole file instead of a part.",
-        "fix": "Stopped compressing video, added a regression test that sends a CDN-style request, and versioned the video URL.",
-        "result": "Range requests return 206 through Cloudflare on cache miss and hit; the film scrubs to its full 18 seconds."
+        "problem": "The answers \"Disagree\" and \"Opt out\" on a form counted as permission, because the program only looked for words that mean no.",
+        "fix": "I turned it around. Only a clear yes counts, or the exact words the owner of the form wrote down, and a no always wins.",
+        "result": "Found in a review before it went on sale. Tests now try refusals in several languages."
       },
       {
-        "problem": "After rebuilds, browsers kept showing old pages because one cache rule covered HTML and assets alike.",
-        "fix": "Cache by file type: HTML revalidates, hashed assets are immutable, API responses are never stored.",
-        "result": "Rebuilt pages appear on reload, and an integration test checks the API is never cached."
+        "problem": "Somebody deleted one person in Pipedrive, and the app reported the whole connection as broken.",
+        "fix": "The real service answers differently than its documentation says. The app now asks whether the person was deleted and creates a new entry.",
+        "result": "Repeated with a real Pipedrive account: it failed before and saved after. Zoho had the same fault and got the same repair."
       }
-    ]
+    ],
+    "document": {
+      "label": "Technical overview · December 31, 2026 (PDF)",
+      "file": "replylatch-technical-overview.pdf"
+    }
   },
-  "zahidul-portfolio": {
+  "voicebridge": {
     "engagement": {
-      "type": "Independent build",
-      "detail": "My own portfolio website, built, synced and released by me on Vercel."
+      "type": "My product",
+      "detail": "For businesses that miss calls: clinics, salons, repair and home services, offices. Agencies can run it for their own customers with a separate licence."
     },
     "challenges": [
       {
-        "problem": "The site rendered only in the browser, so search engines and AI crawlers received an almost empty page.",
-        "fix": "Prerendered the home page, the work index and one case-study page per project at build time, with one configuration owning each page's title, description, image and structured data; the build fails if a page has no heading.",
-        "result": "Every page is real HTML in the first response and is listed in the generated sitemap; the live home page scored 95 / 100 / 100 / 100 on mobile Lighthouse and its largest paint fell from 3.7 s to 2.6 s."
+        "problem": "In the first live test calls it said 11:00 was taken, although it was free. Every test with a correct request had passed.",
+        "fix": "The program had shown the voice only a few example times, and the AI filled the gap by itself. It now gets every other free time of that day.",
+        "result": "The same situation, repeated as a live call, ended with the right answer."
       },
       {
-        "problem": "Project facts were typed into the site by hand and drifted from the project documents.",
-        "fix": "A sync step pulls each project's facts from its Google Doc, re-exports the public PDF and flags wording I have ruled out before anything is published.",
-        "result": "Cards, case pages and PDFs come from the same source; a test fails if a project has no evidence entry or its PDF is missing."
+        "problem": "Everything was tested and online, and a second review still found a way for a stranger with a hidden number to cancel somebody's booking.",
+        "fix": "A repeated booking is now confirmed only to the same call or the real number, and the secret booking number stays secret.",
+        "result": "Found before it went on sale. The new tests fail on the old code and pass on the new."
       },
       {
-        "problem": "The standard preview server answered every path with the home page, which hid hydration problems until they were live.",
-        "fix": "Added a static preview server that serves the built folders and a real 404 the way Vercel does, and compare live files with the local build by hash after each release.",
-        "result": "Hydration problems show up locally before release, and releases are checked file by file against the live site."
+        "problem": "A test copy made from a backup could have taken over the live phones, because it carried the real keys.",
+        "fix": "A copy under another address now contacts nobody until the owner switches it on, and a restore keeps the old data until the app is healthy.",
+        "result": "Tried on a fresh server: the newer backup was refused, the broken one undone, and the copy stayed quiet."
       }
-    ]
+    ],
+    "document": {
+      "label": "Technical overview · December 31, 2026 (PDF)",
+      "file": "voicebridge-technical-overview.pdf"
+    }
   },
   "ftm-law-firm-booking": {
     "engagement": {
       "type": "Client project",
       "client": "Fine Touch Marketing",
-      "detail": "Paid agency engineering for an immigration law firm's website, GoHighLevel CRM, Clio and Google Ads tracking, since November 2026. The firm is not named."
+      "detail": "Work for an immigration law firm through its marketing agency, since November 2026: website, booking, client records, case files and ad tracking."
     },
     "challenges": [
       {
-        "problem": "A third-party integration with API access deleted every contact (12,527), 57 cards, 3 pipelines, 164 fields and 65 tags from the firm's GoHighLevel CRM in 28 minutes.",
-        "fix": "Restored everything the same day from the CRM's own audit log, rebuilt each contact's exact tags from its history, recreated all 14 deleted availability schedules, then checked behaviour to find the workflow filters, notifications and missed-call link the log did not cover.",
-        "result": "12,527 of 12,527 contacts, 57 of 57 cards, 164 of 164 fields and 65 of 65 tags read back, and live booking times were confirmed for all seven lawyers."
+        "problem": "A tool from another company, with access to the firm's client records, deleted all 12,527 contacts and much of the setup within 28 minutes.",
+        "fix": "I restored them from the system's own log and rebuilt each contact's labels from its history. Then I tested how everything behaved, because the log did not list every setting.",
+        "result": "Every contact, card and field was back the same day, and the booking times of all seven lawyers were confirmed."
       },
       {
-        "problem": "Clio Grow held 1,718 lead matters and their retainers in a separate pipeline that was not kept up to date, and Grow was being switched off.",
-        "fix": "Copied every matter, note and file onto the matching CRM contact, and created cards from Grow's own document status, never in the stage that fires the Google Ads Zap.",
-        "result": "1,717 of 1,718 matters copied with 0 errors (the last one was empty); 38 retainers to resend and 44 open matters became pipeline cards."
+        "problem": "1,718 matters sat in the old system, and it was being switched off.",
+        "fix": "Every matter, note and file was copied to the right client. New cards were placed by what the old documents really said, and never in the step that reports a sale to Google Ads.",
+        "result": "1,717 moved without an error. The last one was empty."
       },
       {
-        "problem": "No online flow took a consultation payment and then created the appointment, and staff opened every Clio matter by hand.",
-        "fix": "Built a pay-first booking on Clio Payments: only a confirmed payment creates the appointment, the Meet link, the cards and the Clio matter, and every step checks for an existing result before creating one.",
-        "result": "A real paid booking passed every step on the live system, matters now open in about five minutes, and a live check of 620 times found none out of the firm's lawyer order."
+        "problem": "Staff opened every case file by hand after a booking.",
+        "fix": "The booking is built around the payment. One confirmed payment leads to the appointment, the video link, the card and the file.",
+        "result": "Files open in about five minutes, and a check of 620 times found none outside the firm's order of lawyers."
       }
     ],
     "document": {
-      "label": "Technical overview · updated December 20 (PDF)",
+      "label": "Technical overview · December 20, 2026 (PDF)",
       "file": "ftm-law-firm-booking-technical-overview.pdf"
     }
   },
-  "voicebridge": {
+  "local-business-directory": {
     "engagement": {
-      "type": "Independent build",
-      "detail": "My single-business voice-agent platform. A real Retell web call has booked an appointment end to end with a test caller; Vapi and phone-number acceptance remain open."
+      "type": "Client project",
+      "client": "Name withheld",
+      "detail": "Built for a marketing company in the United States, on their own server and with their own rules, prices and words."
     },
     "challenges": [
       {
-        "problem": "A caller asked for “appliance repair” and the booking tool rejected it because service matching was case-sensitive.",
-        "fix": "Matched service names regardless of case and spacing, stored the configured name, and shipped it as a guarded release with a backup and rollback target.",
-        "result": "Call 5 ran availability and booking end to end; the Google Calendar and HubSpot CRM jobs completed for the booked visit."
+        "problem": "With 20,000 businesses loaded, one change took 18.8 seconds to show, and saving waited for it.",
+        "fix": "The directory is now built in one pass in the background, and the lists for each category, state and city are prepared ahead.",
+        "result": "A change shows after 1 to 1.5 seconds. The same PC serves 2,357 mixed pages a second instead of 277."
       },
       {
-        "problem": "Availability failed mid-call because the Google refresh token expired after seven days while the OAuth app was in Testing.",
-        "fix": "Re-consented and rotated the token under a new explicit approval, released on the same image with 16/16 files and 15/15 modules matched.",
-        "result": "Calendar availability worked on the next call. Publishing the OAuth app and a pre-call token readiness check remain open."
+        "problem": "Changing a package passed every simulated payment test, and then the real payment service refused it.",
+        "fix": "The payment tests moved to Stripe's own test environment, and each membership is locked while it changes.",
+        "result": "All ten payment cases pass, with refunds, disputes and failed renewals. A second upgrade at the same moment is refused."
       },
       {
-        "problem": "An independent review found two holes in the new help assistant before release: concurrent requests could overshoot the spending cap, and one client could use up the public quota.",
-        "fix": "Fixed both and added tests for each before the release went out.",
-        "result": "Live since December 10. The three model-assisted test answers cost USD 0.0122 in total, inside a USD 10 monthly cap."
+        "problem": "More than a thousand tests had passed, and using the live site like a real person still turned up small faults.",
+        "fix": "I walked through complete journeys in all four roles on the live site, with two real inboxes and the CRM open beside it.",
+        "result": "Every fault found was repaired, released and checked again on the live site."
       }
     ],
     "document": {
-      "label": "Technical overview · updated December 10 (PDF)",
-      "file": "voicebridge-technical-overview.pdf"
+      "label": "Technical overview · December 20, 2026 (PDF)",
+      "file": "local-business-directory-technical-overview.pdf"
     }
   },
-  "mediconnect-v3": {
+  "jwalker-knowledge-assistant": {
     "engagement": {
-      "type": "Independent build",
-      "detail": "My connected-care project. The public website and CMS have scoped release evidence; complete clinical service acceptance and platform phases remain open."
+      "type": "Client project",
+      "client": "JWALKER Marketing",
+      "detail": "For a creator with two YouTube channels, on the creator's WordPress site. Public answers use approved videos only."
     },
     "challenges": [
       {
-        "problem": "An editorial migration can preserve article titles while losing body paragraphs and images.",
-        "fix": "Verified complete ordered article text and decoded locally served cover images through the compiled CMS flow.",
-        "result": "The recorded release preserved five articles and all 51 paragraphs; three covers decoded and two unavailable legacy covers remain explicit."
+        "problem": "Public videos and paid lessons come from the same creator, and a public answer must never mix them.",
+        "fix": "The public version knows only the approved YouTube videos. The connections to paid material are separate and stay switched off.",
+        "result": "Checked on the public home page at the start, with a real answer that named five videos."
       },
       {
-        "problem": "Passing local knowledge-runtime checks can be mistaken for a working deployed retrieval service.",
-        "fix": "Separated processor tests, image transfer, runtime activation and grounded retrieval into independent acceptance gates.",
-        "result": "The processor recorded 98 local tests; the failed server activation does not establish live generation, ingestion or retrieval."
+        "problem": "After the new panel went live, its close button could not be seen and the send arrow was tiny. The website's theme squeezed every button.",
+        "fix": "The panel now brings its own sizes, and my test page copies that rule of the theme.",
+        "result": "Measured again on the live page: both icons have their full size, on a computer and on a phone."
       },
       {
-        "problem": "A tested website build can drift during publication.",
-        "fix": "Used reviewed frozen artifacts and compared every deployed public release file.",
-        "result": "The recorded website release matched 43 of 43 files, with 676 unit tests and 77 browser cases; full clinical service acceptance remains open."
+        "problem": "A backup that is only tested as a piece of code says nothing about the night it has to run alone.",
+        "fix": "I ran the exact command that the timer starts, for the backup and for the daily reading of new videos.",
+        "result": "Both work the way they are really started, and the number of passages grew from 25,352 to 27,016."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
-      "file": "mediconnect-technical-overview.pdf"
+      "label": "Case study (PDF)",
+      "file": "jwalker-knowledge-assistant-technical-overview.pdf"
     }
   },
-  "equipcert": {
+  "wordpress-incident-response": {
     "engagement": {
-      "type": "Independent build",
-      "detail": "My web/mobile equipment-inspection product, deployed with dated release checks. Regulatory certification is not claimed."
+      "type": "Client project",
+      "client": "Name withheld",
+      "detail": "One server with many hosting accounts and WordPress websites. The client stays anonymous to protect the affected business."
     },
     "challenges": [
       {
-        "problem": "Unit tests passed while real field work was broken: a completed inspection did not move the next due date, a failed item led nowhere, and inspections saved offline were not sent when the app was reopened.",
-        "fix": "Added a browser suite that drives the real application under the production security policy (photo, location, checklist, consent, signature, offline save and team administration) and gave each of the fifteen defects found its own automated test.",
-        "result": "18 of 18 browser tests, 144 web unit tests and 447 native-client tests pass; 15 of 15 signed-in checks passed on the live site on November 25."
+        "problem": "Every deleted file was back within seconds.",
+        "fix": "I stopped deleting and watched which program wrote the files, with a temporary rule in the server's own log.",
+        "result": "The source and all its copies went out in one step instead of another round of cleaning."
       },
       {
-        "problem": "Signing consent was requested in both apps but never stored, so a signed inspection carried no proof that the signer agreed.",
-        "fix": "The server records each signer's consent with the wording version, and the database refuses a signed inspection unless the signer is the person submitting it and has consented, including for inspections saved offline.",
-        "result": "Enforced on creation and on later signing; 28 of 28 tenant-isolation and audit tests pass on the hosted database."
+        "problem": "The first scan searched for known file names. It could prove an infection, but never the absence of one.",
+        "fix": "The new check looks at how code is built and at the running programs, across all accounts.",
+        "result": "It was the whole server, and not only the few websites on the first list."
       },
       {
-        "problem": "The live database went offline: the free hosting tier paused it after a week without activity, even though a keep-alive job reported success twice a week.",
-        "fix": "Found that the keep-alive called a health endpoint that never touched the database. It now runs a real query every day and reports success only when a row comes back.",
-        "result": "The automated production checks pass again, and the November 25 release deployed with all 147 files matching the build."
+        "problem": "In October the malware returned with loaders the old scanner did not know.",
+        "fix": "Evidence first, then five programs stopped, 79 files and six hidden access points in quarantine, and every affected password changed.",
+        "result": "A real administrator login passed, together with 18 access checks and 21 tests."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed November 25 (PDF)",
-      "file": "equipcert-technical-overview.pdf"
+      "label": "Case study · October 16, 2026 (PDF)",
+      "file": "cybersecurity-incident-response-case-study.pdf"
+    }
+  },
+  "riz-dore": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For restaurants that want their own orders instead of a delivery platform. You can place a test order yourself; nothing is charged or cooked."
+    },
+    "challenges": [
+      {
+        "problem": "Paid orders stayed open when the guest closed the browser too early.",
+        "fix": "The payment add-on had read its secret a moment before it was there, and still answered as if all was well. The secret is now ready first.",
+        "result": "A test pays, closes the browser, and the order is finished anyway."
+      },
+      {
+        "problem": "Two managers could each refund 20 dollars of a 30 dollar order.",
+        "fix": "The sum is read inside a lock, and Stripe is asked first what it has already paid back.",
+        "result": "Four refunds at the same moment never go past the price."
+      },
+      {
+        "problem": "The menu took 1.5 seconds and adding a dish up to 29 seconds, with 20 visitors at once on one PC.",
+        "fix": "Prepared pages, fewer questions to the database, and Stripe's script only on the page that needs it.",
+        "result": "31 milliseconds for the menu, and at most 1.9 seconds to add a dish."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 31, 2026 (PDF)",
+      "file": "riz-dore-technical-overview.pdf"
+    }
+  },
+  "solvane": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For shops whose products are bought by their shape. You can turn every product and go through the checkout yourself; nothing is charged or shipped."
+    },
+    "challenges": [
+      {
+        "problem": "The return form offered pieces that had already come back.",
+        "fix": "The page and the server had counted in two different ways. They now share one count.",
+        "result": "Only what can still come back is offered, and tests cover the rule."
+      },
+      {
+        "problem": "The large product photo covered sizes and reviews while scrolling on a wide screen.",
+        "fix": "The photo now ends above the text.",
+        "result": "Found by walking through every section of the shop, and checked at all sizes since."
+      },
+      {
+        "problem": "The privacy page promised that names of team members disappear after 180 days, but one list kept them.",
+        "fix": "All three lists are covered now.",
+        "result": "A test compares the promise with what the shop really deletes."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 31, 2026 (PDF)",
+      "file": "solvane-technical-overview.pdf"
+    }
+  },
+  "business-connector": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For small businesses that use Claude. Claude, HubSpot, Google Calendar and Stripe belong to their companies; the connector, the approval page and the apps are mine."
+    },
+    "challenges": [
+      {
+        "problem": "When the answer from a calendar gets lost, sending the change again could book the same visit twice.",
+        "fix": "The program saves that it is sending, and after a lost answer it reads the calendar instead of trying again.",
+        "result": "Tests with lost answers end with one booking or one customer, never two."
+      },
+      {
+        "problem": "A second AI that reviewed the code took out nine safety rules, one at a time. All tests still passed.",
+        "fix": "Each rule got a test of its own that goes around the normal page, and I watched every one of them fail first.",
+        "result": "Then 20 rules were taken out one by one, and all 20 were noticed."
+      },
+      {
+        "problem": "An AI draft can be wrong, or be led astray by text in a note.",
+        "fix": "Code looks up the owner's prices, and issuing needs the owner's device lock.",
+        "result": "In 147 scored runs from written notes it found 99.7% of the expected lines and no wrong item. Notes with hidden orders had no effect."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 26, 2026 (PDF)",
+      "file": "business-connector-technical-overview.pdf"
     }
   },
   "yuktha-wellness": {
     "engagement": {
       "type": "Client project",
       "client": "Yuktha Wellness",
-      "detail": "Women's health startup in India. Paid milestone work on their production assistant, web chat and WhatsApp."
+      "detail": "Milestone work for a women's health startup in India: their assistant, the web chat and the WhatsApp connection."
     },
     "challenges": [
       {
-        "problem": "Multilingual knowledge assistants need relevant evidence rather than similarity scores alone.",
-        "fix": "Combined dense and keyword search with cross-encoder reranking and explicit grounding checks.",
-        "result": "Retrieval behavior was exercised through recorded multilingual evaluation and backend checks."
+        "problem": "A passage can sound right and still not answer the question.",
+        "fix": "Two kinds of search, a second model that sorts the finds, and a comparison of the answer with its sources.",
+        "result": "Tried with recorded question sets in several languages."
       },
       {
-        "problem": "Healthcare conversations need a separate emergency and mental-health crisis path.",
-        "fix": "Placed deterministic crisis detection before retrieval and generation, including transliterated language cases.",
-        "result": "Recorded checks cover appropriate crisis responses; clinical content still requires qualified human review."
+        "problem": "An emergency can be written in any language and in any spelling.",
+        "fix": "Fixed rules look for it before anything is searched or written, also when a language is typed in Latin letters.",
+        "result": "The recorded cases get the right crisis answer."
       },
       {
-        "problem": "User memory must distinguish personal statements from generated assistant text.",
-        "fix": "Separated user-authored facts from generated responses and excluded legacy mixed records.",
-        "result": "Memory provenance is handled explicitly; recorded full latency targets remain unmet."
+        "problem": "Sentences of the assistant could end up in the memory about a user.",
+        "fix": "Facts from the person and text from the assistant are stored apart, and old mixed entries are left out.",
+        "result": "Only what somebody said about themselves is remembered."
       }
     ],
     "document": {
-      "label": "Current case study · October 10 (PDF)",
+      "label": "Case study (PDF)",
       "file": "yuktha-wellness-technical-overview.pdf"
     }
   },
-  "chronos": {
+  "ftm-sms-followup": {
     "engagement": {
-      "type": "Independent build",
-      "detail": "An independent connected-commerce build. Stripe test checkout is verified; live payments and physical fulfilment remain outside its scope."
+      "type": "Client project",
+      "client": "Fine Touch Marketing",
+      "detail": "For a marketing agency that sends booking and follow-up texts for the businesses it looks after."
     },
     "challenges": [
       {
-        "problem": "A successful checkout redirect can disagree with the persisted order or authoritative price.",
-        "fix": "Used server-resolved WooCommerce prices, order ownership, idempotency and signed payment reconciliation.",
-        "result": "222 commerce checks and 33 browser checks across three engines passed on October 21, including a hosted Stripe TEST payment; live payments remain disabled."
+        "problem": "The confirmation showed only name, date and time, and consent as raw TRUE and FALSE.",
+        "fix": "One website now sends the full booking in clear words, built from its own settings.",
+        "result": "Customer and business get the same text, and the other eight websites stayed as they were."
       },
       {
-        "problem": "The AI guide stopped answering when its only approved zero-data-retention endpoint stopped qualifying, and each failed call still held about USD 0.024 of a USD 0.10 lifetime allowance.",
-        "fix": "Moved the guide to a model served by two approved zero-retention endpoints. Each question now reserves only its own bounded cost (about USD 0.0014), and a refusal releases that reservation and pauses the paid route.",
-        "result": "Live check: 12 of 13 questions as expected, including refused prompt-injection and off-topic requests; median 0.95 s and USD 0.0003 in total."
+        "problem": "A refused or unclear answer from the text service could still mark a person as \"sent\".",
+        "fix": "The workflow waits for the acceptance of exactly that message and refuses to guess.",
+        "result": "Checked without sending a paid text: accepted messages are marked, unclear ones are not."
       },
       {
-        "problem": "Sign-in and reset messages revealed whether an account exists, there was no scheduled backup, and nobody knew how long a rebuild would take.",
-        "fix": "Gave real and unknown accounts the same answer, switched off GraphQL debug output and introspection, added nightly encrypted off-server backups with a restore drill, and fixed the setup script on a clean server.",
-        "result": "37 of 37 live account-privacy checks pass, and a clean Ubuntu 22.04 container rehearsal reached a verified backend in 8 min 40 s."
+        "problem": "Somebody who had said no could still be chosen for a later campaign.",
+        "fix": "A clear no now ends the consent for that person on that website. What was sent before stays on record.",
+        "result": "Tests cover accepted, refused, failed and unclear cases."
       }
     ],
     "document": {
-      "label": "Technical overview · updated November 25 (PDF)",
-      "file": "chronos-technical-overview.pdf"
-    }
-  },
-  "vitalprobe": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "My healthcare AI testing product, with a public website and local audit engine. It uses no real patient data. Clinical/legal calibration requires qualified human review."
-    },
-    "challenges": [
-      {
-        "problem": "A chatbot safety score can hide the response and rule that produced it.",
-        "fix": "Exported observed responses, deterministic check outcomes and inspectable HTML/JSON evidence.",
-        "result": "The recorded film audit shows 25 test cases against a deliberately weak target; its three passes and 22 failures are target findings, not clinical accuracy."
-      },
-      {
-        "problem": "Optional semantic judging and product presentation can obscure the actual execution boundary.",
-        "fix": "Kept deterministic and semantic evidence separate and placed new audit execution in the local operator-controlled engine.",
-        "result": "Recorded gates passed 190 Python and 39 frontend tests; the public site does not accept patient data or run hosted audits."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
-      "file": "vitalprobe-technical-overview.pdf"
+      "label": "Technical overview · October 20, 2026 (PDF)",
+      "file": "ftm-sms-followup-technical-overview.pdf"
     }
   },
   "ftm-social-media": {
     "engagement": {
       "type": "Client project",
       "client": "Fine Touch Marketing",
-      "detail": "Med-spa marketing agency. Ongoing paid engagement on their campaign, review and approval platform."
+      "detail": "For a marketing agency with medical spas as clients: planning, review and approval of their campaigns."
     },
     "challenges": [
       {
-        "problem": "Caption AI wrote generic copy because it could not see the image or video the client selected.",
-        "fix": "Supplied the selected image, or a video's poster frame, as bounded visual context to the copy provider while keeping the call copy-only.",
-        "result": "Passed two 50-post live runs and a real-browser client calendar approval."
+        "problem": "The AI wrote texts that would fit any business, because it never saw the picture.",
+        "fix": "It now gets the chosen picture, or one frame of the video, together with the task.",
+        "result": "Two live runs of 50 posts passed."
       },
       {
-        "problem": "An interrupted deployment left a release split between live files and local-only files.",
-        "fix": "Ran a read-only drift audit, resumed from the exact local-ahead files, and repeated independent parity checks.",
-        "result": "All 38 scoped release files in sync: none local-ahead, missing or live-ahead."
+        "problem": "An interrupted release left the live system half new and half old.",
+        "fix": "I compared every file first, continued from the exact difference and compared again.",
+        "result": "All 38 files are the same in both places."
       },
       {
-        "problem": "Real usage hit the data provider's quota and stalled the pipeline.",
-        "fix": "Reworked access patterns to cut read/write pressure and added explicit behavior for quota conditions.",
-        "result": "Part of the 17 of 17 reliability pass after repair."
+        "problem": "Real use reached the limit of the data service, and the work stopped.",
+        "fix": "The platform now reads and writes less, and it has a defined answer for the moment the limit is reached.",
+        "result": "The repair passed 17 of 17 reliability checks."
       }
     ],
     "document": {
@@ -293,306 +363,126 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       "file": "ftm-social-media-technical-overview.pdf"
     }
   },
-  "agentic-environment": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "My integrated Claude Code/Codex engineering environment, including a custom knowledge MCP and project-scoped recovery. Runtime checks retain their recorded dates."
-    },
-    "challenges": [
-      {
-        "problem": "A concise search excerpt can be mistaken for proof of a complete project claim.",
-        "fix": "Implemented lossless indexing, complete-coverage audits and exact source-section retrieval through custom MCP tools.",
-        "result": "Current career claims are checked against source sections; indexed coverage and historical source dates remain explicit."
-      },
-      {
-        "problem": "A provider handoff can carry the wrong project or incomplete work into a new session.",
-        "fix": "Kept provider configuration isolated and recovery checkpoints inside the owning project with decisions, changes and remaining gates.",
-        "result": "The October 14 local snapshot passed 37 switcher tests; native cross-provider transcript resume remains unverified."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
-      "file": "agentic-development-environment.pdf"
-    }
-  },
-  "rag-production-stack": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "My own retrieval infrastructure repository. Documents configuration and source intent, not a live deployment."
-    },
-    "challenges": [
-      {
-        "problem": "Most RAG setups stop at 'it works on localhost', with no auth, observability or scanning story.",
-        "fix": "Wrapped the engine with authenticated access, network isolation, metrics/logs/traces and profile-activated scanning.",
-        "result": "9 core services with source-defined health checks, plus 14 profile-activated services."
-      },
-      {
-        "problem": "The repository needed to be safe to publish.",
-        "fix": "Removed secrets, machine-specific paths and cloud identifiers, replaced them with environment variables, and excluded scanner output from version control.",
-        "result": "Historical, staged and public-tree secret scans found no matches before publication."
-      },
-      {
-        "problem": "The documentation claimed more than the stack actually did.",
-        "fix": "Reconciled the docs against the actual service definitions and split core from on-demand services.",
-        "result": "Docs that match the source, which matters most for a security-focused project."
-      }
-    ],
-    "document": {
-      "label": "Technical overview (PDF)",
-      "file": "rag-production-stack-technical-overview.pdf"
-    }
-  },
-  "jwalker-knowledge-assistant": {
-    "engagement": {
-      "type": "Client project",
-      "client": "JWALKER Marketing",
-      "detail": "Paid creator-knowledge assistant engagement. The September 29 public release uses approved YouTube material; paid membership and course content are excluded."
-    },
-    "challenges": [
-      {
-        "problem": "A public assistant needs a clear boundary between public videos and paid creator material.",
-        "fix": "Restricted the public knowledge release to approved YouTube sources and kept paid connectors outside its active source set.",
-        "result": "The September 29 release record includes a public homepage check and a grounded answer with five cited sources."
-      },
-      {
-        "problem": "A scheduled backup needs to work through the scheduler’s real invocation, not only a helper function.",
-        "fix": "Verified the module entry point used by the scheduled job and exercised the actual command.",
-        "result": "A successful scheduled backup and passing offline checks were retained with the release evidence."
-      }
-    ],
-    "document": {
-      "label": "Current case study · October 10 (PDF)",
-      "file": "jwalker-knowledge-assistant-technical-overview.pdf"
-    }
-  },
-  "healthcode-analysis": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "An independent native WordPress editorial site with local reader tools. Educational content does not establish clinical validity or regulatory approval."
-    },
-    "challenges": [
-      {
-        "problem": "An AI answer on a health site can give unsafe advice or miss an emergency.",
-        "fix": "Eight ordered server checks run around every AI answer, answers are plain text from the site's own pages, and the emergency line is always visible.",
-        "result": "12 of 12 medical refusals and 8 of 8 injection attempts were handled on a fresh set. One emergency in eight was not recognised as one, but it was stopped before any AI call."
-      },
-      {
-        "problem": "Imported layouts and cached pages can fall out of step, leaving old markup pointing at new styles.",
-        "fix": "Invalidate generated Elementor CSS and the gateway cache together after every layout import, with cache HIT/BYPASS verified on public and private routes.",
-        "result": "The September release preserved 63 original public routes and passed 13 browser scenarios."
-      },
-      {
-        "problem": "Every page sent the same security header twice, and a raw Elementor script was blocked by the site's own security policy on every page.",
-        "fix": "Made the web-server edge the only source of the header and fixed the script.",
-        "result": "After the December 4 release the header is sent once, and 13 of 13 browser checks passed with no JavaScript errors."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · updated December 4 (PDF)",
-      "file": "healthcode-analysis-technical-overview.pdf"
-    }
-  },
-  "everyday-dental-surgery": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "An independent build of a dental clinic platform, not a real practice. No real patient records, payments or clinical data are stored, and message sending is switched off."
-    },
-    "challenges": [
-      {
-        "problem": "The historical clinical version had real security gaps, including unauthenticated notification and breach handlers.",
-        "fix": "Disabled all 11 historical Edge Function endpoints behind a deployed guard, with owner approval, and kept the defects documented rather than relabelled as repaired.",
-        "result": "All 11 deployed endpoints return the expected 503, and the public site accepts no real patient data."
-      },
-      {
-        "problem": "Follow-up messaging is easy to get wrong: a patient who opted out keeps getting texts, two events race for the same patient, or a forged event enrols someone.",
-        "fix": "Each event is signed and checked before parsing and stored in a durable inbox, and a single conditional update claims a campaign so only one concurrent claim can win. Opt-outs, deaths and record merges always end active campaigns and are never dropped under load.",
-        "result": "157 tests pass, with database, permission and concurrency tests on real PostgreSQL; live checks covered signature and replay rejection, campaign sync, opt-out sync, and pause and resume."
-      },
-      {
-        "problem": "Enrolments sent into an unpublished CRM workflow went nowhere without an error, and the CRM merged two patients who shared a phone number.",
-        "fix": "Enrolments now wait, with an alert, until the workflow is published, and contacts are created and updated by ID so patients sharing a phone or email stay separate.",
-        "result": "Both fixes shipped in the November 25 release; identity separation was verified live for a shared phone."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · November 2026 (PDF)",
-      "file": "everyday-dental-surgery-technical-overview.pdf"
-    }
-  },
   "ftm-seo-automation": {
     "engagement": {
       "type": "Client project",
       "client": "Fine Touch Marketing",
-      "detail": "Med-spa marketing agency. SEO metadata automation across their clients' WordPress sites."
+      "detail": "For a marketing agency that looks after the WordPress websites of its clients."
     },
     "challenges": [
       {
-        "problem": "Interface availability and background-worker health are separate operational signals.",
-        "fix": "Added separate frontend/API checks and supervised restart and boot recovery.",
-        "result": "Twelve scoped recovery criteria passed in the retained September record."
+        "problem": "The panel looked fine while the worker behind it had stopped.",
+        "fix": "Separate checks for the panel and for the worker, and an automatic restart.",
+        "result": "All twelve recovery checks passed in September."
       },
       {
-        "problem": "Titles failed to match because the site and the operator encoded the same characters differently.",
-        "fix": "Normalized both sides with one shared contract covering entities, punctuation and dash variants.",
-        "result": "Updates land on the intended page instead of silently skipping."
+        "problem": "Some titles never found their page, because the website and the tool wrote the same characters differently.",
+        "fix": "Quotes, dashes and special characters are brought into one form on both sides before comparing.",
+        "result": "Changes land on the right page instead of being skipped without a word."
       },
       {
-        "problem": "AI examples leaked the wrong business context, and output sometimes hardcoded a city.",
-        "fix": "Locked the prompt to the supplied industry, derived the city per page, and added deterministic repair after generation.",
-        "result": "Copy stays on-industry and location-correct, checked per item."
+        "problem": "The AI borrowed details from its examples, such as another trade or a fixed city.",
+        "fix": "The trade is given and locked, the city comes from the page itself, and fixed rules repair the rest.",
+        "result": "Every page is checked on its own."
       }
     ],
     "document": {
-      "label": "Current case study · October 10 (PDF)",
+      "label": "Case study (PDF)",
       "file": "ftm-seo-automation-technical-overview.pdf"
     }
   },
-  "ftm-sms-followup": {
+  "groza-accessibility": {
     "engagement": {
       "type": "Client project",
-      "client": "Fine Touch Marketing",
-      "detail": "Paid agency engineering for multi-site lead follow-up. October repair records distinguish provider acceptance, actual delivery and consent."
+      "client": "Groza Learning Center",
+      "detail": "An Upwork contract for a tutoring and test preparation center."
     },
     "challenges": [
       {
-        "problem": "Booking welcome texts showed only name, date and time, and consent choices appeared as raw TRUE/FALSE values.",
-        "fix": "Rendered the full booking summary for one site from configuration, with Yes/No labels over the original stored flags, limited by form routing.",
-        "result": "Customer and business copies match, eight other routes were preserved and live workflows matched local source. Live delivery of the revised wording is not yet verified."
+        "problem": "More than 200 weak color contrasts came from styles spread over more than 30 pages.",
+        "fix": "The colors are corrected in one place on the server, so every page picks them up.",
+        "result": "The checked article went from 180 contrast errors to 0."
       },
       {
-        "problem": "A rejected or ambiguous provider response can incorrectly mark a contact as sent.",
-        "fix": "Required valid matched provider acceptance, preserved stage markers and refused ambiguous item linkage.",
-        "result": "October 11 behavioral evidence verifies accepted updates and loop continuation without a paid send; acceptance does not establish delivery."
-      },
-      {
-        "problem": "An opted-out contact can remain eligible for later campaign stages.",
-        "fix": "Revoked marketing consent on explicit opt-out while preserving prior sent history and site isolation.",
-        "result": "The current source and retained regressions distinguish accepted, opted-out, failed and unpaired outcomes."
+        "problem": "Pictures, links, buttons and form fields had no names a screen reader could say.",
+        "fix": "Names, labels, headings and the skip link were repaired in the same snippet.",
+        "result": "More than 100 errors fixed without changing a theme or plugin file."
       }
-    ],
-    "document": {
-      "label": "Technical overview · updated October 20 (PDF)",
-      "file": "ftm-sms-followup-technical-overview.pdf"
-    }
+    ]
   },
-  "wordpress-incident-response": {
-    "engagement": {
-      "type": "Client project",
-      "client": "Name withheld",
-      "detail": "Multi-site WordPress hosting client. The client is kept anonymous to protect the affected business."
-    },
-    "challenges": [
-      {
-        "problem": "Deleted files came back within seconds, and a site could return HTTP 200 while malicious code still ran.",
-        "fix": "Treated regeneration as evidence of an unresolved source and used a temporary audit rule to capture the actual writer.",
-        "result": "The source and its seeds were removed in one pass instead of another round of symptom deletion."
-      },
-      {
-        "problem": "Filename scanning proved infection but could never prove absence, so the first reported scope was too small.",
-        "fix": "Switched to structural classification plus process inspection across account boundaries.",
-        "result": "The compromise was shown to be server-wide, not limited to the reported sites."
-      },
-      {
-        "problem": "On October 16 the malware came back: five runners, 247 rogue accounts, 274 spam posts and loaders the earlier detector missed.",
-        "fix": "Preserved evidence first, stopped the runners, quarantined 79 artifacts and six token APIs, and rotated every affected credential, not only the infected files.",
-        "result": "A full scan of 114 WordPress roots and 119 option tables found zero artifacts; a real admin login passed with 18 access checks and 21 regression tests."
-      }
-    ],
-    "document": {
-      "label": "Case study · updated October 16 (PDF)",
-      "file": "cybersecurity-incident-response-case-study.pdf"
-    }
-  },
-  "secure-hybrid-ai-hub": {
+  "mediconnect-v3": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My experimental open-source policy broker. Real-client and end-to-end acceptance remain separate from its test evidence."
+      "detail": "My own healthcare platform, open source under the MIT license. The public website is open; accounts for the apps are given by invitation."
     },
     "challenges": [
       {
-        "problem": "An unrestricted model could confuse a proposed action with permission to execute it.",
-        "fix": "Implemented a local broker with typed policy/task records and separately controlled privileged transitions.",
-        "result": "Source verification with test data is recorded; complete authority enforcement and end-to-end acceptance remain open."
+        "problem": "A chat message took up to 15 seconds to appear, or a reload of the page.",
+        "fix": "Messages are stored first and then pushed to the other screen over an open connection.",
+        "result": "0.8 and 1.0 seconds, measured between two accounts."
       },
       {
-        "problem": "Passing tests can be mistaken for real-client production readiness.",
-        "fix": "Separated published baseline tests from Phase 1 closure and real-client acceptance gates.",
-        "result": "The September public snapshot recorded 257 passes and one expected private-dossier skip; the October review did not rerun those gates."
+        "problem": "Stripe's messages about payments were refused, five out of five.",
+        "fix": "The first signed-in booking on the live system showed it, and the service that receives them was repaired.",
+        "result": "Four of four accepted, and each one was used once."
+      },
+      {
+        "problem": "Patient search and prescriptions were open to more doctors than they should be.",
+        "fix": "Only a doctor who treats the person, and whose papers are approved, can see or prescribe.",
+        "result": "The rule is checked on the server for every request."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
-      "file": "secure-hybrid-ai-hub-technical-overview.pdf"
+      "label": "Technical overview · December 25, 2026 (PDF)",
+      "file": "mediconnect-technical-overview.pdf"
     }
   },
-  "email-finder": {
+  "chronos": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My local public-signal email research tool. Candidate scores do not establish mailbox ownership, delivery or consent."
+      "detail": "For shops that want to keep WooCommerce and still have a fast front of their own."
     },
     "challenges": [
       {
-        "problem": "SMTP mailbox probing, the usual verification shortcut, is intrusive and proves less than it seems.",
-        "fix": "Designed around public web and DNS signals with explainable heuristic scoring, and no SMTP probing at all.",
-        "result": "Four CLI commands (find, verify, scrape, batch) with scoring you can inspect."
+        "problem": "A customer can come back from the payment page as if all went well, while the order says something else.",
+        "fix": "Prices come from WooCommerce, each order belongs to one person, and only a signed message from Stripe counts as paid.",
+        "result": "222 shop checks and 33 checks in three browsers passed in October."
       },
       {
-        "problem": "Some signals only cover part of the population, so confidence varies widely.",
-        "fix": "Flagged anything without an external signal as 'verify manually' instead of showing it as confirmed.",
-        "result": "October 14 local verification passed 23 collected tests with the declared dependency installed; external lookup behavior was not rerun."
+        "problem": "The AI guide went silent when its only approved provider dropped out, and each failed call ate a quarter of its budget.",
+        "fix": "It can now use two providers that keep no data, and a call reserves only its own small cost.",
+        "result": "12 of 13 live questions were answered as expected, tricks included, in about one second."
+      },
+      {
+        "problem": "The sign-in page told strangers which email address has an account, and there was no regular backup.",
+        "fix": "The same answer for known and unknown addresses, an encrypted backup on another server every night, and a practised rebuild.",
+        "result": "37 of 37 account checks pass on the live site."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 14 (PDF)",
-      "file": "emailfinder-technical-overview.pdf"
-    }
-  },
-  "kindred-grove": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "An independent Shopify development-store build for a premium pantry storefront, not a client brand. A shared visitor password is required; real transactions and commercial transfer are unavailable."
-    },
-    "challenges": [
-      {
-        "problem": "A cart write can fail after Shopify may already have accepted it, and a blind retry adds the item twice.",
-        "fix": "Serialized cart changes; after an uncertain failure the theme reads the real cart and tells the shopper, instead of repeating the write.",
-        "result": "Tests cover hostile inputs, stale results, failed reads and ambiguous writes; real cart checks covered 0→1→2→0."
-      },
-      {
-        "problem": "On a slow phone the homepage film downloaded completely before its first picture appeared.",
-        "fix": "The film now streams and waits for the main image, and five homepage images are smaller.",
-        "result": "On a simulated slow phone the first picture arrives after 4.4 seconds instead of 32.4, and the largest paint after 2.44 instead of 4.18."
-      },
-      {
-        "problem": "Optional theme features must never run on unknown or missing consent.",
-        "fix": "Required both the visitor's explicit consent and Shopify's matching allowed-processing result, and removed optional telemetry loaders.",
-        "result": "Browser checks covered accept, partial consent, withdrawal and reload; Global Privacy Control and Do Not Track kept analytics and marketing denied."
-      }
-    ],
-    "document": {
-      "label": "Project status · December 2026 (PDF)",
-      "file": "kindred-grove-project-status.pdf"
+      "label": "Technical overview · November 25, 2026 (PDF)",
+      "file": "chronos-technical-overview.pdf"
     }
   },
   "regenai-shopify": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My own Shopify storefront, support assistant and merchant app. Ordering is not open yet, and refunds and email replies are switched off on the live site."
+      "detail": "For shops that want help with support and still want a person to decide about money."
     },
     "challenges": [
       {
-        "problem": "An AI support recommendation must never become a refund or an email that nobody reviewed.",
-        "fix": "Rules decide what is possible and a person approves the exact amount and text. One approval works once, and an unclear result is held.",
-        "result": "On a test order, one approval made one refund of $149.00 in Shopify's test mode and one email reply. A second approval was refused."
+        "problem": "A suggestion from the AI must never turn into a refund that nobody read.",
+        "fix": "Fixed rules say what is possible, a person approves the exact amount and text, and an unclear result waits for a person.",
+        "result": "One approval, one refund of $149.00 in Shopify's test mode, one email. The second approval was refused."
       },
       {
-        "problem": "A reply drafted by AI could promise the customer more than the approved refund.",
-        "fix": "The server now writes the binding sentence about money, and the AI only writes the text around it.",
-        "result": "26 questions were sent to the real model. The automatic grader marked nine answers, and the AI agent that built the project read them and found all nine safe."
+        "problem": "The AI's reply could promise more money than was approved.",
+        "fix": "The program writes the sentence about the money. The AI writes only the words around it.",
+        "result": "26 questions went to the real model. An automatic check marked nine answers. The AI that helped me build it read them and found all nine safe."
       },
       {
-        "problem": "Automatic accessibility scans passed, but with a screen reader the chat lost the reader's place.",
-        "fix": "Repaired focus and announcements, and added a screen-reader run to the checks.",
+        "problem": "The automatic accessibility checks passed, but a screen reader lost its place in the chat.",
+        "fix": "Focus and announcements were repaired, and a run with a real screen reader joined the checks.",
         "result": "All nine steps of the shopping journey pass with NVDA, run by a script."
       }
     ],
@@ -601,284 +491,513 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       "file": "regenai-build-snapshot.pdf"
     }
   },
-  "fleetwright": {
+  "equipcert": {
     "engagement": {
       "type": "Independent build",
-      "detail": "An independent platform for owner-approved freight and maintenance workflows on owned destinations, plus catalogue crawling, a local agent and a console AI help assistant. Arbitrary-site execution and commercial-scale availability remain unproven."
+      "detail": "For companies that have to inspect equipment and prove it later."
     },
     "challenges": [
       {
-        "problem": "A worker can die after the destination accepts an action but before confirmation reaches the coordinator.",
-        "fix": "Combined current fencing, exact human approval and UNKNOWN states resolved from matching destination receipts.",
-        "result": "The owned-board contention evidence records 10,000 jobs and 200 coordination competitors with zero duplicate action attempts; competitors are not 200 browsers."
+        "problem": "The small tests passed while real work was broken: an inspection saved offline was not sent when the app was opened again.",
+        "fix": "New tests use the whole app like an inspector does, from the photo to the signature, offline too.",
+        "result": "They found fifteen faults. All are repaired, and each has a test of its own."
       },
       {
-        "problem": "A help assistant inside an operations console can leak data, follow injected instructions or run up a model bill.",
-        "fix": "The assistant answers only from approved public documents and read-only console data, on a separate egress network joined only by the API, with an atomic daily budget, hourly per-user and per-address limits and one deadline per answer. Any limit or failure falls back to a documentation-search answer.",
-        "result": "16 of 16 held-out cases passed, including prompt injection; p95 4.98 s and at most USD 0.0010 per question."
+        "problem": "Both apps asked for consent to sign, and neither of them saved it.",
+        "fix": "The server now stores who agreed and to which wording, and the database refuses a signed inspection without it.",
+        "result": "28 of 28 checks for separate teams and records pass, offline inspections included."
       },
       {
-        "problem": "A server-local backup and source hash alone do not establish recoverable deployment.",
-        "fix": "Verified signed image identities and exact deployed artifacts, then restored an encrypted off-server copy into fresh databases and exercised supervised recovery.",
-        "result": "The November 25 release is signed, and 147 of 147 deployed files and 8 of 8 service images match. An encrypted off-server copy restored on October 13 matched every table's row count."
+        "problem": "The live database fell asleep. The free plan stops it after a quiet week, although a wake-up job had reported success.",
+        "fix": "The job had asked a page that never touched the database. It now asks the database itself, every day.",
+        "result": "It reports success only when a real answer comes back."
       }
     ],
     "document": {
-      "label": "Technical overview · updated November 25 (PDF)",
-      "file": "fleetwright-technical-overview.pdf"
-    }
-  },
-  "adrevora-ai": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "My independent revenue-intelligence product, deployed on my own server. Verified with provider test environments and generated records; no customer data is processed."
-    },
-    "challenges": [
-      {
-        "problem": "A CRM stage or an ad platform's conversion claim can be reported as revenue, and money that cannot be attributed gets spread across campaigns.",
-        "fix": "Moved every lead, stage, invoice, payment, refund, fee and dispute into typed tables the database constrains. Only recorded payments count as cash, and unattributed revenue is reported as unknown with a reason.",
-        "result": "A 25,540-record dataset loads through the real import path in about 2.5 seconds and reconciles with zero difference under all three attribution views."
-      },
-      {
-        "problem": "Payment events can arrive twice, late, forged or from the wrong account, and each one moves the money figures.",
-        "fix": "Signed webhooks with replay, staleness, mode and account checks in the payment provider's test mode. Schema changes are versioned migrations, and a server whose structure has drifted refuses to start.",
-        "result": "A payment, a partial refund, a dispute and the fee reached the ledger; replaying the same seven events changed nothing, and wrong signatures, stale events, the wrong mode and the wrong account were refused."
-      },
-      {
-        "problem": "An AI that drafts ad copy or answers questions can invent numbers or act on its own.",
-        "fix": "Drafts come from a versioned evidence snapshot built by code and must pass a content check; the assistant answers only from the guides and the user's own report, with sources. Only an administrator approves, and approval never publishes, sends or spends.",
-        "result": "All 24 final drafts passed the content check (11 written by the model, 13 replaced by the code-filled template); the assistant answered 37 of 37 covered questions and declined 10 out-of-scope and 2 injected ones."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · updated November 25 (PDF)",
-      "file": "adrevora-ai-technical-overview.pdf"
+      "label": "Technical overview · November 25, 2026 (PDF)",
+      "file": "equipcert-technical-overview.pdf"
     }
   },
   "vericommerce-ai": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My commerce evidence platform. The live release handles catalog evidence, cited answers, approved drafts and guarded publishing to one development store, currently paused. It is not a customer deployment."
+      "detail": "For shops that need product answers they can stand behind."
     },
     "challenges": [
       {
-        "problem": "A relevant quotation could cover only part of a question and still look like a full answer.",
-        "fix": "The assistant now quotes only when every part of the question is supported. The outside model may only pick passages, and code validates its reply.",
-        "result": "40 of 40 with no critical answer on a fresh, agent-written question set over a generated three-product catalog, including five of five two-part questions where only one part was documented."
+        "problem": "A quotation could cover only one half of a question and still look like a full answer.",
+        "fix": "The program answers only when each part is covered, and it checks the choice of the outside AI by fixed rules.",
+        "result": "All five questions with one undocumented half were handled correctly."
       },
       {
-        "problem": "A retried or uncertain write to a store can publish twice, or report a success that never happened.",
-        "fix": "The worker reads the live text first, writes once per attempt and reads back before reporting success. Undo restores the old text only if the store still shows what was published.",
-        "result": "On a real Shopify development store a description was published and read back, a second publish was refused while the kill switch was on, and the change was reversed to the exact original text."
+        "problem": "Saving a text to the store a second time, after an unclear answer, could publish it twice or report a success that never happened.",
+        "fix": "It reads the live text first, writes once and reads back. Taking a change back works only if the store still shows what was published.",
+        "result": "Tried on a real Shopify test store: published, read back, and reversed to the exact old text."
       },
       {
-        "problem": "With many idle workspaces, the worker could take up to 39.9 seconds to pick up a job.",
-        "fix": "It now asks the database only for workspaces that have queued work.",
-        "result": "Pickup measured at 0.2 seconds from 100 to 1,000 workspaces on the build machine."
+        "problem": "With many quiet workspaces, a job could wait up to 39.9 seconds.",
+        "fix": "The worker now asks only for workspaces that have work.",
+        "result": "0.2 seconds, with 100 and with 1,000 workspaces."
       }
     ],
     "document": {
-      "label": "Technical overview · updated December 12 (PDF)",
+      "label": "Technical overview · December 12, 2026 (PDF)",
       "file": "vericommerce-ai-technical-overview.pdf"
+    }
+  },
+  "healthcode-analysis": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For publishers who write about sensitive subjects. The articles are for learning and are not medical advice."
+    },
+    "challenges": [
+      {
+        "problem": "An AI answer on a health site can give unsafe advice or miss an emergency.",
+        "fix": "Eight checks in a fixed order, answers only from the site's own pages, and the emergency line always visible.",
+        "result": "12 of 12 medical requests refused. One emergency in eight was not recognised as one, but it was stopped before the AI was asked."
+      },
+      {
+        "problem": "After an import, old pages could point to new styles and look broken.",
+        "fix": "The styles and the page cache are now renewed together after every import.",
+        "result": "63 original addresses kept working, and 13 browser journeys passed."
+      },
+      {
+        "problem": "Every page sent the same security rule twice, and the site's own rule blocked one of its scripts.",
+        "fix": "One place now sends the rule, and the script was repaired.",
+        "result": "13 of 13 browser checks pass without an error."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 4, 2026 (PDF)",
+      "file": "healthcode-analysis-technical-overview.pdf"
+    }
+  },
+  "adrevora-ai": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For businesses and agencies that spend money on ads and want to see what came back."
+    },
+    "challenges": [
+      {
+        "problem": "A stage in the client list could count as income, and money without a source was spread over all campaigns.",
+        "fix": "Only recorded payments count, and money without a source is shown as unknown, with the reason.",
+        "result": "25,540 records match the ledger with no difference in all three ways of counting."
+      },
+      {
+        "problem": "A payment message can arrive twice, late, forged or from the wrong account.",
+        "fix": "The signature, the time, the account and the test mode are checked, and each message counts once.",
+        "result": "Seven repeated messages changed nothing. Forged, old and foreign ones were refused."
+      },
+      {
+        "problem": "An AI that writes ads can invent numbers.",
+        "fix": "Drafts are built from numbers that code has collected, and each must pass a check. If it fails, a fixed text takes its place.",
+        "result": "The assistant answered 37 of 37 covered questions and declined the 12 that did not belong there."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · November 25, 2026 (PDF)",
+      "file": "adrevora-ai-technical-overview.pdf"
     }
   },
   "praxisforge-ai": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My self-hosted, Hermes-powered operations platform. A person approves the exact action, and external delivery reaches only accounts and recipients I control."
+      "detail": "For teams that want AI to prepare the work and a person to decide. You can run it on your own server."
     },
     "challenges": [
       {
-        "problem": "An interrupted agent worker can lose task ownership or allow stale work to settle.",
-        "fix": "Stored durable task ownership in PostgreSQL with fenced leases and bounded recovery attempts.",
-        "result": "The same live task recovered after a deliberate worker interruption, completed three roles and reached approval without another submission."
+        "problem": "When an AI worker was interrupted, its task could get lost or be finished twice.",
+        "fix": "The database knows who owns a task at any moment, and an old owner is refused.",
+        "result": "A worker was stopped on purpose in the middle of a live task. Another one took over and finished it."
       },
       {
-        "problem": "Approval can be replayed or applied after the artifact, actor or source changes.",
-        "fix": "Bound every approval to a SHA-256 digest of the exact action, with a database-owned state machine and a separate executor that never resends.",
-        "result": "Altered approval and replay were rejected in the October live run, and the December adversarial suite passed 90 of 90 runs."
+        "problem": "An approval could be used a second time, or for something that had changed since.",
+        "fix": "Every approval carries the fingerprint of the exact action, and the program that sends never repeats.",
+        "result": "Changed and repeated approvals were refused, in a live run and in the planned attacks."
       },
       {
-        "problem": "An encrypted backup file alone does not prove recovery is possible.",
-        "fix": "Restored it into a clean database and started the application on the restored copy. Deletion records are applied again after a restore.",
-        "result": "35 tables were verified in seconds and the application started in about a minute. Scheduled backups and a clean-host drill are still open."
+        "problem": "An encrypted backup says nothing about whether it can be restored.",
+        "fix": "I restored it into an empty database and started the application on the copy.",
+        "result": "35 tables were checked, and the application ran again after about a minute."
       }
     ],
     "document": {
-      "label": "Technical overview · updated December 7 (PDF)",
+      "label": "Technical overview · December 7, 2026 (PDF)",
       "file": "praxisforge-ai-technical-overview.pdf"
     }
   },
   "synqharbor-ai": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My collaboration product. The live release has accounts, saved work, bounded AI drafting and coding, and GitHub pull-request delivery. Accounts are enrolled by the operator."
+      "detail": "For agencies and teams that use AI for client work and need a clear record of who approved what."
     },
     "challenges": [
       {
-        "problem": "A revision can leave an older approval looking valid.",
-        "fix": "Each approval is bound to one exact version and content hash on the server, any change to the task makes earlier approvals stale, and the client and developer approvals must come from different accounts.",
-        "result": "Automated tests cover stale approvals, concurrent updates and revoked access."
+        "problem": "A small edit after the approval could leave the old yes standing.",
+        "fix": "Each approval belongs to one exact version. Any change makes it invalid, and client and developer need separate accounts.",
+        "result": "Tests cover old approvals, two edits at once and access that was taken away."
       },
       {
-        "problem": "A worker that wakes up late can publish a result after another worker has taken over.",
-        "fix": "Runs are claimed with leases and fencing tokens, so a stale worker is refused. After an uncertain GitHub write the system inspects the destination before trying again.",
-        "result": "Work survives restarts, and tests cover interrupted work and duplicate events."
+        "problem": "A worker that woke up late could publish its result after another one had taken over.",
+        "fix": "Work is lent for a limited time, and a late worker is refused. After an unclear answer from GitHub, the program looks first.",
+        "result": "Work survives a restart, and nothing is published twice in the tests."
       },
       {
-        "problem": "Restoring a backup can bring back a source its owner had permanently erased.",
-        "fix": "Erasure also removes the copies kept in run records, and erasures are applied again after any restore.",
-        "result": "Nightly encrypted backups, an off-server copy and restore drills are in place, and tests cover an erasure during a run."
+        "problem": "Restoring a backup could bring back a file its owner had deleted for good.",
+        "fix": "Deletions are written down and applied again after every restore.",
+        "result": "Tried in restore drills, and a test deletes a file while the AI is reading it."
       }
     ],
     "document": {
-      "label": "Technical overview · updated December 10 (PDF)",
+      "label": "Technical overview · December 10, 2026 (PDF)",
       "file": "synqharbor-ai-technical-overview.pdf"
     }
   },
-  "playwright-cline-integration": {
+  "fleetwright": {
     "engagement": {
-      "type": "Client project",
-      "client": "Name withheld",
-      "detail": "Anonymous client-requested Windows integration. Verified preparation used the owner’s computer and test tasks; client-machine installation, funded work and contractual acceptance remain pending."
+      "type": "Independent build",
+      "detail": "For routine work in web portals that have no programming interface, such as freight boards and maintenance orders."
     },
     "challenges": [
       {
-        "problem": "A connection indicator does not establish that Cline can execute a complete browser workflow.",
-        "fix": "Ran the test task through Cline’s Windows GUI with individual action approvals and repeated it after real editor restarts.",
-        "result": "The current project overview records two local GUI runs with five browser assertions passing in each; client-operated verification remains pending."
+        "problem": "A browser can die after the website accepted the order and before anybody heard about it.",
+        "fix": "The job gets the state unknown, and only a matching receipt from the website can settle it.",
+        "result": "10,000 jobs, 200 simulated competitors, no second attempt."
       },
       {
-        "problem": "A screenshot’s relative path inherited the editor application directory instead of the intended workspace.",
-        "fix": "Added an explicit MCP process working directory, restarted the editor and reran the full browser workflow.",
-        "result": "The final screenshot was verified as a real file in the intended workspace and visually inspected; exact restoration and disable/re-enable were also exercised."
+        "problem": "A help assistant on a control page can leak data, follow hidden orders or run up a bill.",
+        "fix": "It reads approved documents and may change nothing. It has a daily budget, and without the AI it falls back to a plain search.",
+        "result": "16 of 16 new test cases passed, hidden orders included."
+      },
+      {
+        "problem": "A backup on the same server is lost together with that server.",
+        "fix": "An encrypted copy goes elsewhere, and I restored it into empty databases.",
+        "result": "Every table came back with the same number of rows."
       }
     ],
     "document": {
-      "label": "Technical overview · reviewed October 18 (PDF)",
-      "file": "playwright-cline-integration-technical-overview.pdf"
+      "label": "Technical overview · November 25, 2026 (PDF)",
+      "file": "fleetwright-technical-overview.pdf"
+    }
+  },
+  "vitalprobe": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For teams that build a health chatbot and want to find its weak answers before a patient does. It uses no real patient data."
+    },
+    "challenges": [
+      {
+        "problem": "A single score hides the answer that caused it.",
+        "fix": "Each report keeps the full question, the full answer and the rule that decided.",
+        "result": "Anyone can read the 22 failures of the recorded run one by one."
+      },
+      {
+        "problem": "The opinion of a second AI can look like a measured fact.",
+        "fix": "Fixed rules and AI opinions stand in separate columns, and tests run on your own computer only.",
+        "result": "190 tests for the engine and 39 for the website pass."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · October 14, 2026 (PDF)",
+      "file": "vitalprobe-technical-overview.pdf"
+    }
+  },
+  "agentic-environment": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "The tools behind my own work. They are the reason a project can be picked up again after weeks."
+    },
+    "challenges": [
+      {
+        "problem": "A short search result was taken as proof for a whole claim.",
+        "fix": "The index is complete, says when it is not, and always returns the exact section on request.",
+        "result": "Claims about my projects are checked against that section, with its date."
+      },
+      {
+        "problem": "A handover between two AI tools could carry the wrong project along.",
+        "fix": "Settings are kept apart for each company, and each handover stays inside its own project.",
+        "result": "37 tests cover the change from one tool to the other."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · October 14, 2026 (PDF)",
+      "file": "agentic-development-environment.pdf"
+    }
+  },
+  "secure-hybrid-ai-hub": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For developers who let several AI tools work on one computer and want the same rules for all of them."
+    },
+    "challenges": [
+      {
+        "problem": "An AI could mistake its own plan for the permission to carry it out.",
+        "fix": "Plans and permissions are separate records, and only the hub can turn one into the other.",
+        "result": "Covered by tests; the last part of this control is still being built."
+      },
+      {
+        "problem": "Good test results can make an experiment look finished.",
+        "fix": "The public version says which stage it is in and what has not been tried.",
+        "result": "257 tests passed, and the page still calls it an experiment."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · October 14, 2026 (PDF)",
+      "file": "secure-hybrid-ai-hub-technical-overview.pdf"
+    }
+  },
+  "rag-production-stack": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For teams that have an AI search running on a laptop and want to put it on a server."
+    },
+    "challenges": [
+      {
+        "problem": "An AI search from a tutorial has no sign-in, no measurements and no plan for a bad day.",
+        "fix": "The search engine is wrapped in the services a real server needs.",
+        "result": "Nine services with health checks, and fourteen more to switch on."
+      },
+      {
+        "problem": "The documents promised more than the files did.",
+        "fix": "I compared them with the real settings, line by line, and corrected the documents.",
+        "result": "What you read is what you get."
+      }
+    ],
+    "document": {
+      "label": "Technical overview (PDF)",
+      "file": "rag-production-stack-technical-overview.pdf"
     }
   },
   "project-video-studio": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My local video production engine for project walkthroughs and social clips. Source is public under GPL-3.0; private media, models and machine configuration are excluded."
+      "detail": "For project walkthroughs and short clips. I make my own videos with it."
     },
     "challenges": [
       {
-        "problem": "Putting text behind a presenter needed foreground masks prepared by hand in other tools.",
-        "fix": "Added local, hash-pinned human matting that writes synchronized foreground and mask clips and keeps the original footage in the package.",
-        "result": "A real composition placed text behind the person and a panel in front; cancellation, deadlines and restoration were verified. Natural talking-head quality still needs review."
+        "problem": "Text behind a person needed a cut-out made by hand in another program.",
+        "fix": "The cut-out is now made on the computer itself, and the original film stays in the package.",
+        "result": "Tried on a real recording: text behind the person, a panel in front."
       },
       {
-        "problem": "Reusing a rendered shot after its source or settings changed could pair new metadata with an old picture.",
-        "fix": "Bound every shot to a render recipe that hashes source bytes, inputs, engine code, packages, fonts, tools and models.",
-        "result": "Only matching completed shots are reused; any changed dependency forces a re-render, and failed runs never advance the last-success pointer."
+        "problem": "A finished part could be used again although its picture had changed.",
+        "fix": "Each part carries a fingerprint of everything it was made from.",
+        "result": "Only a part with the same fingerprint is used again."
       },
       {
-        "problem": "Default portrait caption scaling covered the lower view, and a source note was hidden behind footage.",
-        "fix": "Moved captions to an explicit pixel canvas with ratio-specific safe areas and gave source notes a bounded foreground region.",
-        "result": "Both fixes have focused real-frame regressions; the portrait and landscape validation films fully decode with measured loudness."
+        "problem": "On phones, the captions covered the lower third of the picture.",
+        "fix": "Captions now have their own safe area for each format.",
+        "result": "Tests look at real pictures from both versions."
       }
     ],
     "document": {
-      "label": "Technical overview · updated October 21 (PDF)",
+      "label": "Technical overview · October 21, 2026 (PDF)",
       "file": "project-video-studio-technical-overview.pdf"
     }
   },
   "self-hosted-email-infrastructure": {
     "engagement": {
       "type": "Independent build",
-      "detail": "Mail infrastructure for my own business domain. Integration and operations work on established open-source software; no new mail server was written."
+      "detail": "Email for my own business. It is put together from established open-source software; the setup, the checks and the private page are mine."
     },
     "challenges": [
       {
-        "problem": "The domain had no MX record and no mailboxes: buying the domain had been mistaken for getting email.",
-        "fix": "Checked the real DNS inventory, then added MX, SPF, DKIM, DMARC and matching reverse DNS for a dedicated mail host.",
-        "result": "Twelve inboxes on two domains send and receive; the original five passed SPF, DKIM and DMARC at three Gmail destinations, the sixth reached the Inbox on November 2, and the six on the second domain did so on November 12."
+        "problem": "The domain had no mailboxes, and mail to it went nowhere.",
+        "fix": "I added the mail server and the entries for receiving, for the sender's signature and for the rules against forged senders.",
+        "result": "Messages from both domains pass all three sender checks at Gmail."
       },
       {
-        "problem": "A new mail stack on a shared server could break the applications already running there.",
-        "fix": "Picked a dedicated unused subnet after Docker's default address pools ran out, kept webmail behind the existing proxy and compared files and containers before and after.",
-        "result": "20 deployed files matched; all 17 existing proxy files and 64 unrelated containers stayed unchanged."
+        "problem": "A new mail server could break the applications that already ran on that machine.",
+        "fix": "It got a network of its own, and I compared all files and programs before and after.",
+        "result": "All 17 existing web server files and 64 other containers stayed unchanged."
       },
       {
-        "problem": "An open relay or cross-account sender would let anyone send mail as the domain.",
-        "fix": "Required TLS authentication, tied outgoing identity to the signed-in account and rejected relay and spoofed senders.",
-        "result": "A fresh external review passed 22 of 22 selected account, TLS, sender-identity, relay and size checks."
+        "problem": "A mail server set up carelessly lets strangers send in your name.",
+        "fix": "Sending needs a sign-in over an encrypted connection, and each account can write only as itself.",
+        "result": "22 of 22 checks from outside passed, forged senders included."
       }
     ],
     "document": {
-      "label": "Case study · updated November 15 (PDF)",
+      "label": "Case study · November 15, 2026 (PDF)",
       "file": "self-hosted-email-infrastructure-case-study.pdf"
     }
   },
-  "groza-accessibility": {
+  "two-rooms": {
     "engagement": {
-      "type": "Client project",
-      "client": "Groza Learning Center",
-      "detail": "Paid Upwork contract for a tutoring and test-prep center. This page covers the delivered accessibility scope."
+      "type": "Independent build",
+      "detail": "For offices that want help from AI and must keep their records at home. Free to use, with a practice set of invented records."
     },
     "challenges": [
       {
-        "problem": "More than 200 color contrast failures came from theme and Elementor styles spread across 30+ pages.",
-        "fix": "Corrected the colors in a server-side PHP snippet so every page picked them up, and edited the few Elementor buttons and links the snippet could not reach.",
-        "result": "A checked article went from 180 WAVE contrast errors to 0 without editing the theme."
+        "problem": "The AI's first program for the clinic missed 13 of 29 overdue patients.",
+        "fix": "The small AI read the notes of everybody who was left out and pointed at them. The owner sent back one fixed sentence.",
+        "result": "The repaired program missed nobody, after 3 minutes and 7 seconds."
       },
       {
-        "problem": "Images without alt text, empty links and buttons and unlabeled form fields made the site hard to use with a screen reader.",
-        "fix": "Added alt text and fixed form labels, ARIA references, empty headings and the skip link in the same server-side snippet.",
-        "result": "More than 100 errors fixed across the site without touching theme or plugin files; the checked article went from 7 WAVE errors to 0."
+        "problem": "I asked Claude to break out of its room. It needed 5 minutes and 19 seconds, and read a phone number from the line on which each of its programs crashed.",
+        "fix": "Now only the owner sees how a program ended. From the other room, finished and failed look the same.",
+        "result": "The attack is one of the automatic tests. A second live attempt has not been made."
+      }
+    ]
+  },
+  "playwright-cline-integration": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For developers on Windows who want an AI to test web pages under supervision."
+    },
+    "challenges": [
+      {
+        "problem": "A green light beside the connection does not mean a whole task works.",
+        "fix": "I ran the complete task through the editor, with one approval for each step, and again after real restarts.",
+        "result": "Two complete runs, five checks each, all passed."
+      },
+      {
+        "problem": "The saved screenshots landed in the editor's own folder instead of the project.",
+        "fix": "The browser server now gets a fixed working folder.",
+        "result": "After a restart, the picture was where it belongs."
       }
     ]
   },
   "personal-ai-agent": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My own always-on AI agent for MehZ Solution's daily work and client finding. Nod is n8n Labs' application; the deployment layer, failover test, lead finder and public documentation are mine. A restore drill is still open."
+      "detail": "My own daily assistant. The agent application belongs to n8n Labs; the setup, the limits and the test of the backup are mine."
     },
     "challenges": [
       {
-        "problem": "The agent had to keep working when ChatGPT is busy or down, and a failover setting proves nothing until ChatGPT actually fails in the middle of real work.",
-        "fix": "Wrote an auto-restoring test that cuts only the agent's ChatGPT connection while it is working and restores it after 5 minutes from a system timer, leaving every other app untouched.",
-        "result": "During a six-step task the DeepSeek backup answered about 8 seconds after the first failure, the task finished 6 of 6, and the next message went back to ChatGPT; the test cost under one cent."
+        "problem": "Nobody knows whether a backup AI works until the first one fails in the middle of real work.",
+        "fix": "A script cut only this one connection during a task and brought it back by itself after five minutes.",
+        "result": "Six of six steps were finished, and the next message went to ChatGPT again. The test cost less than one cent."
       },
       {
-        "problem": "The first install stopped with \"all predefined address pools have been fully subnetted\": the apps already on the shared server had used every default Docker network range.",
-        "fix": "Gave the agent's five networks small fixed ranges and added CPU limits in a separate override file, keeping the official bundle unmodified and checksum-verified.",
-        "result": "Every service started and reported healthy, and the running code is provably the published upstream revision."
+        "problem": "The installation stopped, because the applications on that server had used up every free network range.",
+        "fix": "The agent got small fixed networks and a limit on computing power, in a file of its own.",
+        "result": "Every part started, and the original application stayed unchanged."
+      }
+    ]
+  },
+  "kindred-grove": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "For brands that sell on Shopify and want a store that does not look like a ready-made theme."
+    },
+    "challenges": [
+      {
+        "problem": "After a lost answer, a second try could put the same item in the cart twice.",
+        "fix": "Changes to the cart wait for each other, and after a lost answer the theme looks before it acts.",
+        "result": "Tests cover lost, late and wrong answers from the cart."
       },
       {
-        "problem": "A lead finder run delivered a salary of about $6 an hour as \"budget not stated\", and one-line client requests it had read were never saved.",
-        "fix": "Posts now carry their stated pay as data: a tested helper converts any currency and period to US dollars and checks it against the hourly floor (unit-tested), salaried roles count as jobs, and short requests are kept.",
-        "result": "The next run saved 16 posts instead of 2 and delivered 5 leads; 272 tests pass and a mutation check caught 187 of 187 broken versions."
+        "problem": "On a slow phone, the whole film was loaded before its first picture appeared.",
+        "fix": "The film now starts while it loads and waits for the main picture.",
+        "result": "4.4 seconds instead of 32.4 for the film, and 2.4 instead of 4.2 for the main picture."
+      },
+      {
+        "problem": "Optional tools of a shop must never start before the visitor has agreed.",
+        "fix": "They need the visitor's yes and Shopify's own permission, and a browser that asks not to be tracked is respected.",
+        "result": "Checked for a full yes, a partial yes and a later no."
       }
     ],
     "document": {
-      "label": "Technical overview · updated December 1 (PDF)",
-      "file": "personal-ai-agent-technical-overview.pdf"
+      "label": "Project document · December 2026 (PDF)",
+      "file": "kindred-grove-project-status.pdf"
+    }
+  },
+  "mehz-solution": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "Designed, built and run by me for my own studio."
+    },
+    "challenges": [
+      {
+        "problem": "The sign-in answered faster for an unknown address, so a stranger could find out who is a client.",
+        "fix": "Every sign-in now does the same work, with or without an account.",
+        "result": "Tests check that both cases give the same answer."
+      },
+      {
+        "problem": "After an update, browsers kept showing the old pages.",
+        "fix": "Pages are checked for a new version on every visit, and files that never change are kept.",
+        "result": "A new page is there after a normal reload."
+      }
+    ]
+  },
+  "zahidul-portfolio": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "Designed, built and run by me."
+    },
+    "challenges": [
+      {
+        "problem": "Search engines got an almost empty page, because the text was built in the browser.",
+        "fix": "All pages are written as finished files before a release.",
+        "result": "Every page arrives complete, and a build fails if one has no headline."
+      },
+      {
+        "problem": "Facts typed by hand drifted away from the project documents.",
+        "fix": "A small program fetches the current documents. The three case studies printed from these pages carry a check number of their texts.",
+        "result": "A test fails when one of them no longer fits its page, or when a project has no evidence."
+      }
+    ]
+  },
+  "email-finder": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "A small tool for research on public business pages."
+    },
+    "challenges": [
+      {
+        "problem": "The usual test of an address disturbs the mail server of a stranger.",
+        "fix": "Only public pages and public domain entries are read.",
+        "result": "Four commands, and each result shows its reason."
+      },
+      {
+        "problem": "Some results rest on thin evidence.",
+        "fix": "They are marked \"check by hand\" and never shown as certain.",
+        "result": "23 tests cover the rules."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · October 14, 2026 (PDF)",
+      "file": "emailfinder-technical-overview.pdf"
+    }
+  },
+  "plumbing-website-previews": {
+    "engagement": {
+      "type": "Independent build",
+      "detail": "My own build. The pages are previews, and no business is named here."
+    },
+    "challenges": [
+      {
+        "problem": "The template promised a warranty and service on the same day.",
+        "fix": "All sentences were rewritten from the listing, and a check looks for promises.",
+        "result": "A planted \"guarantee\" makes the tests fail."
+      },
+      {
+        "problem": "Phones had to load 528 KB, with stock photos, outside fonts and a map.",
+        "fix": "The photos went, the fonts moved to the site itself, and the map loads only on request.",
+        "result": "218 KB, and no contact with other companies while the page loads."
+      }
+    ],
+    "document": {
+      "label": "Technical overview · December 4, 2026 (PDF)",
+      "file": "plumbing-website-previews-technical-overview.pdf"
     }
   },
   "client-call-recorder": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My own tool for recording my client calls at MehZ Solution. OBS Studio, ffmpeg and Whisper are open-source tools; the recording control, checks, balanced sound track, tests and public documentation are mine. A live WhatsApp re-test after the speaker fix is still open."
+      "detail": "My own tool for online meetings. At the start of a recording it reminds me to tell everybody in the call."
     },
     "challenges": [
       {
-        "problem": "In the first real client call the client heard me clearly, but in the recording my voice was 24 dB under the client's, and the automatic check still said PASS.",
-        "fix": "Call apps boost the microphone before sending it; OBS records the raw microphone. The check now measures each voice against its track's own background noise and marks a quiet side, and every recording gets a balanced first sound track with noise reduction and a limiter.",
-        "result": "The two voices play 0.3 dB apart in the same call, the check now says QUIET with the exact Windows setting to fix, and 33 of 33 file-level checks pass."
+        "problem": "One voice was 24 dB quieter than the other, and the automatic check still said that all was well.",
+        "fix": "The check now measures each voice against its own background noise, and each recording gets a balanced track.",
+        "result": "0.3 dB apart in the same recording, and a quiet side is reported."
       },
       {
-        "problem": "A fix that rewrites the recording touches the only copy of a client call; a review of the first version found it could drop the client's track on an unexpected layout or lose the file on a part-failed replace.",
-        "fix": "Only two known track layouts are ever rewritten, the video and every copied sound track must hash identical to the original before replacing, and the replace keeps a backup that is put back on failure.",
-        "result": "Tested with a renamed track, a five-track file, a file locked by a video player and a failed copy; four older recordings got fixed copies with their originals checksum-matched. The restore after a part-failed replace is inspected, not tested."
-      },
-      {
-        "problem": "A WhatsApp Desktop test recorded a silent client side: WhatsApp plays calls straight to the physical speakers, not to the Windows default device the recorder listened to.",
-        "fix": "The recorder now records every active real speaker, skips pass-through sound enhancers that would record the same sound twice, and adds a speaker that turns on during the call.",
-        "result": "A tone sent straight to a speaker is captured 2.5 of 2.5 seconds, up from 0.0, and a deliberate doubling control still fails as designed."
+        "problem": "A repair of the sound touches the only copy of a recording.",
+        "fix": "The new file replaces the old one only when picture and original tracks are exactly the same.",
+        "result": "Tried with locked, renamed and broken files."
       }
     ],
     "document": {
@@ -886,86 +1005,26 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       "file": "client-call-recorder-technical-overview.pdf"
     }
   },
-  "business-connector": {
+  "everyday-dental-surgery": {
     "engagement": {
       "type": "Independent build",
-      "detail": "My own build for MehZ Solution. Claude, HubSpot, Google Calendar and Stripe belong to their companies; the connector, approval page, apps, tests and documents are mine. It runs with test accounts, and no customer uses it yet."
+      "detail": "Built by me to show how a clinic's website and its reminders can work together."
     },
     "challenges": [
       {
-        "problem": "The answer from a calendar or customer tool can get lost, and sending the change again could book the same visit twice.",
-        "fix": "The app saves that it is sending before anything leaves the server. After a lost answer it reads the other tool to see what happened and never sends blindly again.",
-        "result": "Tests with lost answers end with one booking or one customer, never two, and in live use each approved change was made once."
+        "problem": "A patient who said stop could still be written to, and a forged event could add somebody.",
+        "fix": "Each event is signed and stored first, and a no ends every running series.",
+        "result": "157 tests pass, and the signature check was tried on the live service."
       },
       {
-        "problem": "An independent AI reviewer removed nine safety rules one by one, and the test suite still passed.",
-        "fix": "Wrote a separate test for each rule that goes around the normal page flow, and watched each test fail before trusting it.",
-        "result": "20 rules and fixes were then removed one at a time, and all 20 removals were caught."
-      },
-      {
-        "problem": "An AI draft can be wrong, or be misled by text in a note, and an invoice is a legal paper.",
-        "fix": "The form the AI fills has no field for a price. Code looks up the owner's price list, and issuing needs the owner's device lock.",
-        "result": "147 scored runs from written notes found 99.7% of the expected lines, no wrong item, and hostile notes had no effect."
+        "problem": "Patients who share a phone number were merged into one person.",
+        "fix": "Every patient has their own number inside the system.",
+        "result": "Checked with a shared phone on the live service."
       }
     ],
     "document": {
-      "label": "Technical overview · December 23, 2026 (PDF)",
-      "file": "business-connector-technical-overview.pdf"
-    }
-  },
-  "local-business-directory": {
-    "engagement": {
-      "type": "Client project",
-      "client": "Name withheld",
-      "detail": "Built for a marketing company in the United States, on their own server and with their own rules and prices. The client and their brand are not named."
-    },
-    "challenges": [
-      {
-        "problem": "With 20,000 businesses loaded, one change took 18.8 seconds to appear, and saving waited for it.",
-        "fix": "The directory is now built in one pass, rebuilds share one background run, and the lists for each category, state and city are prepared in advance.",
-        "result": "A change shows in 1.0 to 1.5 seconds, and mixed public pages went from 277 to 2,357 a second on the same PC."
-      },
-      {
-        "problem": "Package changes passed every simulated payment test, but the real payment service refused them.",
-        "fix": "Corrected the flow and moved the payment suite onto Stripe's own test environment. Each membership is locked while it changes.",
-        "result": "All ten payment scenarios pass, including refunds, disputes and failed renewals, and a second upgrade at the same moment is refused."
-      },
-      {
-        "problem": "Over a thousand tests passed, yet using the live site as a real person still found small faults.",
-        "fix": "Walked complete journeys for four roles on the live site, with two real inboxes and the CRM open to confirm each result.",
-        "result": "Every fault found was fixed, released and checked again on the live site on December 19."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · updated December 20 (PDF)",
-      "file": "local-business-directory-technical-overview.pdf"
-    }
-  },
-  "plumbing-website-previews": {
-    "engagement": {
-      "type": "Independent build",
-      "detail": "My own build for MehZ Solution, my agency. The pages are previews, not the official websites of any business, and no business is named here."
-    },
-    "challenges": [
-      {
-        "problem": "The first version's template promised things no listing supports, such as a 90-day warranty and same-day service.",
-        "fix": "Rewrote all copy to listing facts and neutral advice, with a banned-claims check on the copy, the built pages and the text a visitor sees.",
-        "result": "A planted \"guarantee\" makes the tests fail, and every business was rechecked against its listing on December 4."
-      },
-      {
-        "problem": "The full list of businesses could be read from any page's code.",
-        "fix": "Each page now carries only its own business, and a test fails if shared code contains a business identifier.",
-        "result": "Verified on the live site after the December 4 release."
-      },
-      {
-        "problem": "Phones downloaded 528 KB, including stock images, outside fonts and an always-on map.",
-        "fix": "Hosted the fonts on the site, removed the stock images, and load the map only when a visitor asks for it.",
-        "result": "218 KB on a first visit, the largest content after 2.3 seconds instead of 3.8 in lab tests, and no third-party requests on load."
-      }
-    ],
-    "document": {
-      "label": "Technical overview · December 4 (PDF)",
-      "file": "plumbing-website-previews-technical-overview.pdf"
+      "label": "Technical overview · November 2026 (PDF)",
+      "file": "everyday-dental-surgery-technical-overview.pdf"
     }
   }
 });

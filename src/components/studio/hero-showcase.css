@@ -5,9 +5,10 @@
 }
 .showcase-introline {
   display: flex;
+  flex-wrap: wrap; /* below 389px the availability goes under the name instead of off the screen */
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
+  gap: 14px 24px;
   color: #c5d0c8;
   font-size: 12px;
 }

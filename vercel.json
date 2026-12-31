@@ -43,6 +43,21 @@
       "source": "/Mediconnect_Info.pdf",
       "destination": "/docs/mediconnect-technical-overview.pdf",
       "permanent": true
+    },
+    {
+      "source": "/Zahidul_Islam_CV.pdf",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/personal-ai-agent-technical-overview.pdf",
+      "destination": "/work/personal-ai-agent",
+      "permanent": true
+    },
+    {
+      "source": "/docs/playwright-cline-integration-technical-overview.pdf",
+      "destination": "/work/playwright-cline-integration",
+      "permanent": true
     }
   ],
   "headers": [

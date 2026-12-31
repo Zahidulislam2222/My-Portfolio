@@ -24,7 +24,7 @@
   -webkit-backface-visibility: hidden;
 }
 .showcase-card-face[aria-hidden="true"] .intelligence-universe * { animation-play-state: paused; }
-.showcase-card-face .showcase-surface > img {
+.showcase-card-face .showcase-surface img {
   display: block;
   width: 100%;
   height: var(--card-body-height);

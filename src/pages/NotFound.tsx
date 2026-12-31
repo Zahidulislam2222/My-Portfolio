@@ -11,7 +11,7 @@ const NotFound = () => {
   }, []);
   return (
     <div className="engineering-studio" id="top">
-      <StudioNavigation base="/" />
+      <StudioNavigation base="/" contact="/#contact" />
       <main id="main" tabIndex={-1} className="studio-shell studio-case-main studio-not-found">
         <span className="studio-eyebrow">404</span>
         <h1>{config.labels.notFoundTitle}</h1>

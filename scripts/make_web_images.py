@@ -2,6 +2,7 @@
 
 - public/og/<project-id>.jpg      1200x630 social preview (JPEG works on every preview crawler)
 - public/studio/<cover>-720.webp  720px-wide card image for phones and small grids
+- public/studio/<cover>-stage.webp  the screens of a home-page cover without its title column, for phones
 
 Run after adding or changing a cover:  python scripts/make_web_images.py
 Originals are never modified. Outputs are overwritten, so the script is safe to rerun.
@@ -16,12 +17,15 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "config" / "studio.config.ts"
+HERO_CONFIG = ROOT / "src" / "config" / "hero.config.ts"
 PUBLIC = ROOT / "public"
 OG_SIZE = (1200, 630)
 CARD_WIDTH = 720
+STAGE = (585, 80, 1375, 880)  # the picture part of a 1440x960 cover from scripts/client-covers/build.py
+STAGE_WIDTH = 640
 BACKGROUND = (9, 12, 11)  # --s-bg, used when a cover has transparency
 # Drawn covers carry the same visible tag on social previews as on the site.
-TAGS = {"illustration": "ILLUSTRATION", "reference": "TECHNICAL REFERENCE"}
+TAGS = {"illustration": "ILLUSTRATION", "reference": "REFERENCE"}
 
 
 def project_images():
@@ -98,6 +102,17 @@ def card_image(source, target):
     save(image, target, "WEBP", quality=80, method=6)
 
 
+def hero_covers():
+    """Covers of the turning cards at the top of the home page."""
+    return sorted(set(re.findall(r'image:\s*"(/studio/[^"]+\.webp)"', HERO_CONFIG.read_text(encoding="utf-8"))))
+
+
+def stage_image(source, target):
+    image = Image.open(source).convert("RGB").crop(STAGE)
+    height = round(image.height * STAGE_WIDTH / image.width)
+    save(image.resize((STAGE_WIDTH, height), Image.LANCZOS), target, "WEBP", quality=82, method=6)
+
+
 def main():
     (PUBLIC / "og").mkdir(exist_ok=True)
     pairs = project_images()
@@ -109,7 +124,11 @@ def main():
             sys.exit(f"missing cover for {project_id}: {source}")
         og_image(source, PUBLIC / "og" / f"{project_id}.jpg", kind)
         card_image(source, source.with_name(f"{source.stem}-720.webp"))
-    print(f"wrote {len(pairs)} social previews and {len(pairs)} card images")
+    heroes = hero_covers()
+    for image_path in heroes:
+        source = PUBLIC / image_path.lstrip("/")
+        stage_image(source, source.with_name(f"{source.stem}-stage.webp"))
+    print(f"wrote {len(pairs)} social previews, {len(pairs)} card images and {len(heroes)} phone pictures")
 
 
 if __name__ == "__main__":

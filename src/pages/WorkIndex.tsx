@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { studioConfig as config, orderedProjects } from "@/config/studio.config";
+import { studioConfig as config, projectGroups } from "@/config/studio.config";
 import { projectEvidence } from "@/config/project-evidence.config";
 import { projectPath, workMeta } from "@/config/seo.config";
 import {
   ContactSection,
+  ImageKindLabel,
   ProjectVisual,
   StudioNavigation,
 } from "@/components/studio/EngineeringStudio";
@@ -32,26 +33,26 @@ const WorkIndex = () => {
           </div>
           <p>{config.labels.workPageIntro}</p>
         </header>
-        <section className="studio-work-group" aria-labelledby="work-list-title">
-          <h2 id="work-list-title">
-            {config.labels.filters[0]}
-            <span>{orderedProjects.length}</span>
+        {projectGroups.map((group) => (
+        <section key={group.id} className="studio-work-group" aria-labelledby={`work-${group.id}`}>
+          <h2 id={`work-${group.id}`}>
+            {group.title}
+            <span>{group.projects.length}</span>
           </h2>
+          <p className="studio-work-intro">{group.intro}</p>
           <ol className="studio-work-list">
-            {orderedProjects.map((project) => (
+            {group.projects.map((project) => (
               <li key={project.id}>
                 <a href={projectPath(project)} className="studio-work-item">
                   <div className="studio-work-thumb">
                     <ProjectVisual project={project} sizes="(max-width: 640px) 96px, 180px" decorative />
-                    {project.image && project.imageKind !== "screenshot" && (
-                      <span className="studio-image-kind-label">{config.labels.imageLabels[project.imageKind]}</span>
-                    )}
+                    <ImageKindLabel project={project} />
                   </div>
                   <div className="studio-work-copy">
                     <small>{project.domain}</small>
                     <strong>{project.name}</strong>
                     <span>{project.summary}</span>
-                    {projectEvidence[project.id]?.engagement.client && (
+                    {projectEvidence[project.id].engagement.client && (
                       <span className="studio-project-client">
                         <span>{config.labels.clientLabel}</span>
                         {projectEvidence[project.id].engagement.client}
@@ -64,6 +65,7 @@ const WorkIndex = () => {
             ))}
           </ol>
         </section>
+        ))}
       </main>
       <ContactSection base="/" />
     </div>

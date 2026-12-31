@@ -1,5 +1,5 @@
 import { portfolioConfig } from "./portfolio.config";
-import { studioConfig, orderedProjects, type StudioProject } from "./studio.config";
+import { studioConfig, orderedProjects, unlistedProjects, type StudioProject } from "./studio.config";
 import { projectEvidence } from "./project-evidence.config";
 
 // One owner for every crawlable page: its path, head tags and structured data.
@@ -9,39 +9,42 @@ export const seo = {
   siteUrl: "https://zahidul-islam.com",
   siteName: "Zahidul Islam",
   locale: "en_US",
-  defaultImage: "/og/home.jpg",
-  defaultImageAlt: "Zahidul Islam, AI automation engineer",
+  // Link previews are cached by address: a new picture gets a new name (scripts/make_home_preview.py).
+  defaultImage: "/og/founder.jpg",
+  defaultImageAlt: "Zahidul Islam, founder of MehZ Solution: I design, build and sell software",
   titleSuffix: " | Zahidul Islam",
   home: {
-    title: "Zahidul Islam | AI Automation Engineer | n8n, AI Agents & RAG",
+    title: "Zahidul Islam | Founder of MehZ Solution, software studio",
     description:
-      "AI automation engineer building RAG chatbots, AI agents, voice agents, n8n workflows and API integrations. Paid client work, case studies and technical PDFs.",
+      "I design, build and sell software: my own products VoiceBridge and ReplyLatch, and custom systems, websites and stores for businesses and agencies.",
   },
   work: {
     path: "/work",
-    title: "Case studies: AI agents, RAG, automation and cloud",
+    title: "All projects: products, client work and own builds",
     description:
-      "Case studies from paid client work and independent builds: voice agents, RAG assistants, n8n and Twilio automation, browser operations, WordPress and cloud.",
+      "Every project of Zahidul Islam with its problem, solution and proof: software on sale, work for clients, and own builds in booking, AI, stores and rescue.",
   },
   notFound: {
     path: "/404",
     title: "Page not found",
-    description: "This page doesn't exist. Every current project is in the work index.",
+    description: "This page doesn't exist. Every current project is in the list of projects.",
   },
   knowsAbout: [
-    "AI automation",
-    "Retrieval-augmented generation",
-    "AI agents",
-    "Voice agents",
-    "Model Context Protocol",
-    "n8n",
+    "Custom software",
+    "Online booking and payments",
+    "Lead follow-up",
+    "AI assistants",
+    "AI phone receptionists",
+    "Online stores",
+    "Website security",
+    "Web accessibility",
+    "WordPress",
+    "WooCommerce",
+    "Shopify",
     "Python",
-    "FastAPI",
     "TypeScript",
     "React",
-    "WordPress",
-    "Shopify",
-    "Cloud architecture",
+    "PostgreSQL",
   ],
   // Upwork and the main professional profiles tie the site to one identity.
   sameAs: [
@@ -85,8 +88,6 @@ export const clip = (text: string, limit = 158) => {
   if (sentence > limit * 0.6) return cut.slice(0, sentence + 1);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:·\s]+$/, "")}…`;
 };
-
-const firstSentence = (text = "") => text.match(/^[^.!?]+[.!?]/)?.[0] ?? text;
 
 export const projectPath = (project: Pick<StudioProject, "id">) => `/work/${project.id}`;
 
@@ -205,10 +206,7 @@ export function projectMeta(project: StudioProject): PageMeta {
   const labels = studioConfig.labels;
   const evidence = projectEvidence[project.id];
   const path = projectPath(project);
-  // Short summaries borrow the first sentence of the detail so the snippet carries real proof.
-  const description = clip(
-    project.summary.length >= 110 ? project.summary : `${project.summary} ${firstSentence(project.detail)}`,
-  );
+  const description = clip(project.summary);
   return {
     path,
     title: `${project.name}: case study${seo.titleSuffix}`,
@@ -216,6 +214,7 @@ export function projectMeta(project: StudioProject): PageMeta {
     image: projectImage(project),
     imageAlt: project.imageAlt ?? `${project.name} project preview`,
     type: "article",
+    ...(studioConfig.spotlight.unlisted.includes(project.id) ? { noindex: true } : {}),
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -257,7 +256,7 @@ export function notFoundMeta(): PageMeta {
   };
 }
 
-/** Every page written to static HTML at build time, in sitemap order. */
+/** Every page written to static HTML at build time, in sitemap order. Unlisted projects are written with noindex. */
 export function prerenderPages(): PageMeta[] {
-  return [homeMeta(), workMeta(), ...orderedProjects.map(projectMeta), notFoundMeta()];
+  return [homeMeta(), workMeta(), ...orderedProjects.map(projectMeta), ...unlistedProjects.map(projectMeta), notFoundMeta()];
 }

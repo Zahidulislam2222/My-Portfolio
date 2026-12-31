@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { render as renderPage } from "@/entry-server";
 import { heroShowcase } from "@/config/hero.config";
-import { orderedProjects, studioProjects } from "@/config/studio.config";
+import { orderedProjects, studioConfig, studioProjects, unlistedProjects } from "@/config/studio.config";
 import { homeMeta, prerenderPages, projectMeta, seo } from "@/config/seo.config";
 
 const publicFile = (url: string) => path.join(process.cwd(), "public", url.replace(/^\//, ""));
@@ -39,6 +39,12 @@ describe("crawlable pages", () => {
       "/",
       seo.work.path,
       ...orderedProjects.map((project) => `/work/${project.id}`),
+      ...unlistedProjects.map((project) => `/work/${project.id}`),
+      seo.notFound.path,
+    ]);
+    // Unlisted projects answer at their old address and stay out of search engines and the sitemap.
+    expect(pages.filter((page) => page.noindex).map((page) => page.path)).toEqual([
+      ...unlistedProjects.map((project) => `/work/${project.id}`),
       seo.notFound.path,
     ]);
     const indexable = pages.filter((page) => !page.noindex);
@@ -58,7 +64,8 @@ describe("crawlable pages", () => {
       expect(existsSync(publicFile(project.image!.replace(/\.(webp|png)$/, "-720.webp"))), project.id).toBe(true);
     }
     for (const mode of heroShowcase.modes.filter((item) => item.image)) {
-      expect(existsSync(publicFile(mode.image!.replace(/\.webp$/, "-720.webp"))), mode.id).toBe(true);
+      for (const size of ["-720.webp", "-stage.webp"])
+        expect(existsSync(publicFile(mode.image!.replace(/\.webp$/, size))), mode.id + size).toBe(true);
     }
     expect(existsSync(publicFile(seo.defaultImage))).toBe(true);
   });
@@ -79,16 +86,35 @@ describe("crawlable pages", () => {
 
   it("renders the real text into the server HTML for each route", () => {
     const voicebridge = renderPage("/work/voicebridge");
+    const { problem, proof, limit } = studioProjects.find((project) => project.id === "voicebridge")!;
     expect(voicebridge).toMatch(/<h1[^>]*>VoiceBridge<\/h1>/);
-    expect(voicebridge).toContain("Retell");
+    const text = new DOMParser().parseFromString(voicebridge, "text/html").body.textContent!;
+    for (const words of [problem.split("\n\n")[0], proof, limit!]) expect(text).toContain(words);
     expect(voicebridge).toContain('href="/#projects"');
-    const work = renderPage(seo.work.path);
-    for (const project of studioProjects) expect(work).toContain(`href="/work/${project.id}"`);
     expect(renderPage("/")).toContain(heroShowcase.heading);
     expect(renderPage("/work/not-a-project")).toContain("404");
   });
 
-  it.each(["/", "/work", "/work/voicebridge", "/404"])("hydrates %s without a mismatch", async (route) => {
+  it("lists the three groups on the Work page and leaves the unlisted projects out", () => {
+    const work = new DOMParser().parseFromString(renderPage(seo.work.path), "text/html");
+    const links = [...work.querySelectorAll("a.studio-work-item")].map((link) => link.getAttribute("href"));
+    expect(links).toEqual(orderedProjects.map((project) => `/work/${project.id}`));
+    const titles = [...work.querySelectorAll(".studio-work-group h2")].map((title) => title.firstChild?.textContent);
+    expect(titles).toEqual(Object.values(studioConfig.labels.groups).map((group) => group.title));
+  });
+
+  it("gives an unlisted project its page without a place among its neighbours", () => {
+    for (const project of unlistedProjects) {
+      const page = new DOMParser().parseFromString(renderPage(`/work/${project.id}`), "text/html");
+      expect(page.querySelector("h1")?.textContent).toBe(project.name);
+      expect([...page.querySelectorAll(".studio-case-pager a")].map((link) => link.getAttribute("href")), project.id).toEqual([seo.work.path]);
+    }
+    const first = new DOMParser().parseFromString(renderPage(`/work/${orderedProjects[0].id}`), "text/html");
+    expect([...first.querySelectorAll(".studio-case-pager a")].map((link) => link.getAttribute("href")))
+      .toEqual([seo.work.path, `/work/${orderedProjects[1].id}`]);
+  });
+
+  it.each(["/", "/work", "/work/voicebridge", "/work/email-finder", "/404"])("hydrates %s without a mismatch", async (route) => {
     window.history.pushState({}, "", route);
     const root = document.createElement("div");
     root.innerHTML = renderPage(route);

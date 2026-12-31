@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { studioConfig as config, orderedProjects } from "@/config/studio.config";
+import { studioConfig as config, orderedProjects, unlistedProjects } from "@/config/studio.config";
 import { projectEvidence } from "@/config/project-evidence.config";
 import { projectMeta, projectPath, seo } from "@/config/seo.config";
 import {
@@ -29,14 +29,15 @@ export function Breadcrumbs({ items }: { items: { name: string; href?: string }[
 const CaseStudy = () => {
   const { id } = useParams();
   const index = orderedProjects.findIndex((project) => project.id === id);
-  const project = orderedProjects[index];
+  const project = orderedProjects[index] ?? unlistedProjects.find((item) => item.id === id);
   useEffect(() => {
     if (project) document.title = projectMeta(project).title;
   }, [project]);
   if (!project) return <NotFound />;
-  const previous = orderedProjects[(index - 1 + orderedProjects.length) % orderedProjects.length];
-  const next = orderedProjects[(index + 1) % orderedProjects.length];
-  const client = projectEvidence[project.id]?.engagement.client;
+  // The list has a start and an end, and an unlisted project (index -1) has no neighbours.
+  const previous = index > 0 ? orderedProjects[index - 1] : undefined;
+  const next = index >= 0 ? orderedProjects[index + 1] : undefined;
+  const client = projectEvidence[project.id].engagement.client;
   return (
     <div className="engineering-studio" id="top">
       <StudioNavigation base="/" />
@@ -60,23 +61,27 @@ const CaseStudy = () => {
           <ProjectCaseBody project={project} section="h2" />
         </article>
         <nav className="studio-case-pager" aria-label={config.labels.allWork}>
-          <a href={projectPath(previous)}>
-            <ArrowLeft size={18} aria-hidden="true" />
-            <span>
-              <small>{config.labels.previousProject}</small>
-              {previous.name}
-            </span>
-          </a>
+          {previous && (
+            <a href={projectPath(previous)}>
+              <ArrowLeft size={18} aria-hidden="true" />
+              <span>
+                <small>{config.labels.previousProject}</small>
+                {previous.name}
+              </span>
+            </a>
+          )}
           <a href={seo.work.path} className="studio-case-pager-all">
             {config.labels.allWork}
           </a>
-          <a href={projectPath(next)}>
-            <span>
-              <small>{config.labels.nextProject}</small>
-              {next.name}
-            </span>
-            <ArrowRight size={18} aria-hidden="true" />
-          </a>
+          {next && (
+            <a href={projectPath(next)}>
+              <span>
+                <small>{config.labels.nextProject}</small>
+                {next.name}
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          )}
         </nav>
       </main>
       <ContactSection base="/" />

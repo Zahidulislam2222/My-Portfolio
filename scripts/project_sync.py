@@ -14,7 +14,7 @@ import re
 import sys
 import tempfile
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from functools import partial
@@ -23,6 +23,10 @@ from typing import Any
 
 from project_sync_google import Google
 from project_sync_settings import Settings, SyncError, read_json, unique_object
+
+
+# Raise it when prepare_pdf changes, so PDFs with reviewed replacements are made again. 2: addresses inside links.
+PREPARATION = 2
 
 
 def digest(data: bytes) -> str:
@@ -77,7 +81,23 @@ def public_check(text: str) -> None:
         raise SyncError("Public content contains secret-like material or private filesystem paths. Review it before publishing.")
 
 
-def validate_pdf(data: bytes) -> dict[str, Any]:
+def link_targets(pdf: Any) -> Iterator[tuple[int, str, str]]:
+    """Every address inside a link object, also of links that no page shows any more."""
+    for xref in range(1, pdf.xref_length()):
+        if not pdf.xref_object(xref, compressed=True).startswith("<<"):
+            continue
+        for key in ("A/URI", "URI"):
+            kind, value = pdf.xref_get_key(xref, key)
+            if kind == "string":
+                yield xref, key, value
+
+
+def private_patterns(settings: Settings, entry: dict[str, Any]) -> list[str]:
+    """What no reader of this PDF may find: the registry's list for every PDF, and the project's own replacements."""
+    return [*read_json(settings.registry, {}).get("never_public", []), *entry.get("public_redactions", [])]
+
+
+def validate_pdf(data: bytes, forbidden: Iterable[str] = ()) -> dict[str, Any]:
     import pymupdf as fitz
 
     if not data.startswith(b"%PDF-"):
@@ -88,7 +108,11 @@ def validate_pdf(data: bytes) -> dict[str, Any]:
         text = "\n".join(page.get_text() for page in pdf)
         if not text.strip():
             raise SyncError("PDF has no readable text; previous files preserved.")
-        public_check(text)
+        # A reader sees the text; a crawler also reads the addresses behind it.
+        everything = text + "\n" + "\n".join(value for _, _, value in link_targets(pdf))
+        public_check(everything)
+        if any(re.search(pattern, everything) for pattern in forbidden):
+            raise SyncError("The PDF still contains something that must stay private. Previous files preserved.")
         return {"pages": len(pdf), "bytes": len(data), "sha256": digest(data)}
 
 
@@ -106,6 +130,7 @@ def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
             raise SyncError("PDF is encrypted, damaged or empty; previous files preserved.")
         changed = False
         for page in pdf:
+            labels = []
             # Character coordinates tie each regex span to its exact occurrence;
             # searching by text would also redact identical text elsewhere.
             for block_data in page.get_text("rawdict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]:
@@ -113,6 +138,8 @@ def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
                     characters = [char for span in line["spans"] for char in span["chars"]]
                     text = "".join(char["c"] for char in characters)
                     boxes = [char["bbox"] for char in characters for _ in char["c"]]
+                    # Where the replaced text began, and its size: the label takes both over.
+                    starts = [(char["origin"], span["size"]) for span in line["spans"] for char in span["chars"] for _ in char["c"]]
                     for pattern in patterns:
                         for match in pattern.finditer(text):
                             if match.start() == match.end():
@@ -120,9 +147,20 @@ def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
                             rectangle = fitz.Rect(boxes[match.start()])
                             for box in boxes[match.start() + 1:match.end()]:
                                 rectangle |= fitz.Rect(box)
-                            page.add_redact_annot(rectangle, text=entry["public_redaction_label"], fill=(1, 1, 1))
+                            page.add_redact_annot(rectangle, fill=False)
+                            labels.append(starts[match.start()])
                             changed = True
             page.apply_redactions(images=0, graphics=0)
+            for origin, size in labels:
+                page.insert_text(origin, entry["public_redaction_label"], fontname="helv", fontsize=size)
+        # Google keeps link objects in the file even when the visible text behind them is gone.
+        for xref, key, value in list(link_targets(pdf)):
+            target = value
+            for pattern in patterns:
+                target = pattern.sub(lambda _: entry["public_redaction_label"], target)
+            if target != value:
+                pdf.xref_set_key(xref, key, fitz.get_pdf_str(target))
+                changed = True
         return pdf.tobytes(garbage=4, deflate=True) if changed else data
 
 
@@ -278,7 +316,7 @@ def fingerprint(settings: Settings, entry: dict[str, Any]) -> dict[str, Any]:
     dossier = settings.path(entry["dossier"]) if entry.get("dossier") else None
     bundle = settings.path(entry["bundle"]) if entry.get("bundle") else None
     curated = settings.path(entry["curated_pdf"]) if entry.get("curated_pdf") else None
-    policy = {"redactions": digest(json_bytes([entry["public_redactions"], entry["public_redaction_label"]]))} if entry.get("public_redactions") else {}
+    policy = {"redactions": digest(json_bytes([entry["public_redactions"], entry["public_redaction_label"], PREPARATION]))} if entry.get("public_redactions") else {}
     return {"doc_id": entry["doc_id"], "source": entry["source"], **policy,
             "dossier": file_digest(dossier), "bundle": file_digest(bundle),
             "curated_pdf": file_digest(curated), "pdf": entry["pdf"]}
@@ -298,8 +336,13 @@ def status(settings: Settings, entry: dict[str, Any], saved: dict[str, Any], goo
     target = settings.public_docs / entry["pdf"]
     if not target.is_file():
         reasons.append("portfolio PDF missing")
-    elif previous and file_digest(target) != previous.get("pdf", {}).get("sha256"):
-        reasons.append("portfolio PDF changed outside sync")
+    else:
+        if previous and file_digest(target) != previous.get("pdf", {}).get("sha256"):
+            reasons.append("portfolio PDF changed outside sync")
+        try:
+            validate_pdf(target.read_bytes(), private_patterns(settings, entry))
+        except SyncError as exc:
+            reasons.append(f"published PDF: {exc}")
     if entry.get("dossier") and current["dossier"] is None:
         reasons.append("registered dossier missing")
     if entry.get("bundle") and bundle_changes(settings, entry):
@@ -469,7 +512,7 @@ def sync(settings: Settings, entry: dict[str, Any], google: Any, apply: bool,
             else:
                 data = google.export(entry["doc_id"])
         data = prepare_pdf(data, entry)
-        proof = validate_pdf(data)
+        proof = validate_pdf(data, private_patterns(settings, entry))
         after = google.metadata(entry["doc_id"])
         if after["version"] != metadata["version"] or fingerprint(settings, entry) != initial:
             raise SyncError("Source changed during export. Retry with freshly reviewed content.")
