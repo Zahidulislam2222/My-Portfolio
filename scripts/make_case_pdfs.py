@@ -3,7 +3,8 @@
 Every project whose document is labelled "Case study (PDF)" in project-evidence.config.ts is printed from
 the same texts as its page. The PDF carries a check number of those texts, and src/test/project-evidence.test.ts
 fails when a text was changed and the PDF was not printed again. Other PDFs come from the project's own
-document (scripts/project_sync.py).
+document (scripts/project_sync.py). No mail address and no link to a contact page in here: the same files
+go into the Upwork projects, and Upwork allows no contact details there.
 
 Run after changing one of those texts:  python scripts/make_case_pdfs.py [--also <folder>]
 --also keeps a second copy, for example for the sync tool. Needs Playwright for Python, PyMuPDF and Google Chrome.
@@ -24,7 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "config"
 PUBLIC = ROOT / "public"
 LABEL = "Case study (PDF)"
-SITE = "zahidul-islam.com"
 
 STYLE = """
 @page{size:A4;margin:15mm 16mm 14mm}
@@ -46,8 +46,6 @@ th{text-align:left;font-weight:600;color:#51655a;padding:4px 9px 4px 0;border-bo
 td{vertical-align:top;padding:6px 9px 6px 0;border-bottom:1px solid #e1e8df;width:33.3%}
 tr{break-inside:avoid}td:last-child{font-weight:550}
 .limit{margin-top:13px;padding-left:12px;border-left:2px solid #cbd6c8;color:#3d4b43}
-footer{margin-top:15px;padding-top:8px;border-top:1px solid #cbd6c8;font-size:8.8pt;color:#51655a;display:flex;justify-content:space-between}
-a{color:#285b39;text-decoration:none}
 """
 
 
@@ -68,7 +66,6 @@ def page(project, evidence):
     rows = "".join(f"<tr><td>{e(c['problem'])}</td><td>{e(c['fix'])}</td><td>{e(c['result'])}</td></tr>" for c in evidence["challenges"])
     why = f"<h2>Why it is built this way</h2>{paragraphs(project['why'])}" if project.get("why") else ""
     limit = f'<div class="limit"><b>Good to know.</b> {e(project["limit"])}</div>' if project.get("limit") else ""
-    link = f"{SITE}/work/{project['id']}"
     fonts = "".join(
         f'@font-face{{font-family:"{family}";src:url({(PUBLIC / "fonts" / file).as_uri()}) format("woff2");font-weight:100 900}}'
         for family, file in (("Inter", "inter-latin.woff2"), ("JetBrains Mono", "jetbrains-mono-latin.woff2")))
@@ -81,7 +78,7 @@ def page(project, evidence):
 <h2>The problem</h2>{paragraphs(project['problem'])}
 <h2>What I built</h2>{paragraphs(project['detail'])}{why}
 <h2>Before and after</h2><table><thead><tr><th>Before</th><th>What I changed</th><th>After</th></tr></thead><tbody>{rows}</tbody></table>
-{limit}<footer><a href="https://{link}">{link}</a></footer></body></html>"""
+{limit}</body></html>"""
 
 
 def check_number(project, evidence):
