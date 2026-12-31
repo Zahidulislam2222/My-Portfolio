@@ -399,8 +399,8 @@ export const projectEvidence = z.record(evidenceSchema).parse({
     },
     "challenges": [
       {
-        "problem": "More than 200 weak color contrasts came from styles spread over more than 30 pages.",
-        "fix": "The colors are corrected in one place on the server, so every page picks them up.",
+        "problem": "More than 200 weak colour contrasts came from styles spread over more than 30 pages.",
+        "fix": "The colours are corrected in one place on the server, so every page picks them up.",
         "result": "The checked article went from 180 contrast errors to 0."
       },
       {
@@ -934,7 +934,7 @@ export const projectEvidence = z.record(evidenceSchema).parse({
       },
       {
         "problem": "Facts typed by hand drifted away from the project documents.",
-        "fix": "A small program fetches the current documents. The three case studies printed from these pages carry a check number of their texts.",
+        "fix": "A small program fetches the current documents. The case studies printed from these pages carry a check number of their texts.",
         "result": "A test fails when one of them no longer fits its page, or when a project has no evidence."
       }
     ]

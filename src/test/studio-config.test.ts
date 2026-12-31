@@ -185,6 +185,26 @@ describe("engineering studio content contract", () => {
       expect(JSON.stringify(text).match(labels)?.[0], name).toBeUndefined();
   });
 
+  // What two readers from outside found on January 1, 2027. Each rule is tried on the old sentence first.
+  it.each([
+    ["a page count without its date", /\b19\d of 196 pages(?![^."]*December 2026)/, "192 of 196 pages score 90+ on phones."],
+    ["a promise the default settings break", /every new lead/i, "Answers every new lead, then follows up."],
+    ["a client's name cut to letters", /\bRGP\b/, "RGP"],
+    ["two spellings of one word", /\bcolors?\b|\bcatalogs?\b/i, "More than 200 weak color contrasts"],
+  ])("never shows %s", (_name, rule, old) => {
+    expect(old).toMatch(rule);
+    const { reviews, ...settings } = studioConfig;
+    expect(reviews.length).toBeGreaterThan(0); // the clients' own words are quoted as written
+    for (const [name, text] of Object.entries({ studioProjects, projectEvidence, settings, heroShowcase, seo }))
+      expect(JSON.stringify(text).match(rule)?.[0], name).toBeUndefined();
+  });
+
+  it("offers our software to nobody with patient data", () => {
+    const clinics = /clinic|dentist|dental/i;
+    expect("For businesses that miss calls: clinics, salons").toMatch(clinics);
+    for (const id of ["replylatch", "voicebridge"]) expect(JSON.stringify([byId(id), projectEvidence[id]]), id).not.toMatch(clinics);
+  });
+
   it("ends a page with at most two short sentences about limits", () => {
     for (const { id, limit = "" } of studioProjects) expect(limit.split(/[.!?](?:\s|$)/).filter(Boolean).length, id).toBeLessThanOrEqual(2);
   });
@@ -192,7 +212,7 @@ describe("engineering studio content contract", () => {
   it("keeps the honest limit of the projects that need one", () => {
     for (const [id, words] of [
       ["replylatch", "no customer stories yet"],
-      ["voicebridge", "not for emergency calls"],
+      ["voicebridge", "not for emergency calls or for patient data under HIPAA"],
       ["local-business-directory", "Stripe's test mode so far"],
       ["riz-dore", "test payments only"],
       ["solvane", "test payments only"],

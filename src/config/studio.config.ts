@@ -502,9 +502,9 @@ export const studioProjects = z.array(projectSchema).parse([
     "summary": "Answers a product question only when every part of it is written in the shop's documents, and shows the sentence it comes from.",
     "status": "Independent build · live",
     "problem": "Ask an AI whether a jacket is waterproof and may go in the washing machine. It may know one half and say yes to both. For a shop that means a return, or worse.",
-    "detail": "It reads catalogs, PDFs and pictures, keeps every older version, and answers with the exact quotation. If one half of a question is not documented, it says so. An outside AI may only choose which quotations fit. It never writes the answer.\n\nApproved product texts can go to a Shopify test store. The person sees before and after, confirms with a second code, and can take the change back.",
+    "detail": "It reads catalogues, PDFs and pictures, keeps every older version, and answers with the exact quotation. If one half of a question is not documented, it says so. An outside AI may only choose which quotations fit. It never writes the answer.\n\nApproved product texts can go to a Shopify test store. The person sees before and after, confirms with a second code, and can take the change back.",
     "proof": "40 of 40 new test questions were answered correctly, among them five where only one half was documented.",
-    "limit": "The catalog in that test was made up, no shop uses it yet, and publishing to the store is paused at the moment.",
+    "limit": "The catalogue in that test was made up, no shop uses it yet, and publishing to the store is paused at the moment.",
     "stack": [
       "React / TypeScript",
       "Python / FastAPI",
@@ -622,7 +622,7 @@ export const studioProjects = z.array(projectSchema).parse([
     "summary": "Many signed-in browsers do routine work on websites. Each job is attempted once, and an unclear result is settled by evidence and not by a retry.",
     "status": "Independent build · live since November 2026",
     "problem": "A program that clicks through a website can crash right after the last click. Did the order go through? Trying again may place it twice. Not trying again may lose it.",
-    "detail": "Fleetwright keeps a group of browsers ready and signed in. A database decides which one may act. When the outcome is unclear, the job is marked as unknown and settled with the receipt from the other side.\n\nAn AI can start and follow such work through six narrow tools, and the owner approves the important steps. A crawler for product catalogs and a help assistant for the control page belong to it too.",
+    "detail": "Fleetwright keeps a group of browsers ready and signed in. A database decides which one may act. When the outcome is unclear, the job is marked as unknown and settled with the receipt from the other side.\n\nAn AI can start and follow such work through six narrow tools, and the owner approves the important steps. A crawler for product catalogues and a help assistant for the control page belong to it too.",
     "proof": "In a test with 10,000 jobs and 200 simulated workers competing for them, no job was attempted twice.",
     "limit": "It works only on websites I own. One job from October was still marked unknown at the November release, and it is not repeated.",
     "stack": [

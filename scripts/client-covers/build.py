@@ -407,7 +407,7 @@ COVERS["playwright-cline-integration"] = page(
 COVERS["ftm-law-firm-booking-cover"] = page(
     "#8fc8ff", "#1d4d7a40", "LAW FIRM WEBSITE", "Paid Booking<br>for a Law Firm",
     "Clients pick a lawyer, pay and are booked. No payment, no appointment.",
-    ["192 of 196 pages score 90+ on mobile", "Fees page 66 → 97 on mobile", "Case file opens in about 5 minutes"],
+    ["192 of 196 pages at 90+ on mobile, Dec 2026", "Fees page 66 → 97 on mobile", "Case file opens in about 5 minutes"],
     f"""
 <div class="win" style="left:0;top:20px;width:400px;height:470px">
   <div class="bar"><b></b><b></b><b></b><span>Law firm website · consultation</span></div>
@@ -678,14 +678,14 @@ COVERS["voicebridge-cover"] = page(
     "Answers calls, books appointments, takes messages and writes down what was said.",
     ["Buy once, run it yourself", "Offers only times that are free", "Your own name, logo and domain"],
     f"""
-<div class="win" style="left:0;top:0;width:560px">
+<div class="win" style="left:0;top:40px;width:560px">
   <div class="bar"><b></b><b></b><b></b><span>One call, word by word</span></div>
-  {shot("voicebridge-call", (430, 218, 1272, 1010), 560)}
+  {shot("voicebridge-call", (362, 184, 1213, 766), 560)}
 </div>
-<div class="card" style="left:430px;top:404px">{shot("voicebridge-call", (1302, 218, 1863, 672), 336)}</div>
-<div class="card" style="left:430px;top:690px">{shot("voicebridge-call", (1302, 698, 1863, 928), 336)}</div>
-{node(0, 628, "1", "Answers day and night", True)}
-{node(0, 700, "2", "Books a free time", True)}
+<div class="card" style="left:430px;top:430px">{shot("voicebridge-call", (1242, 184, 1808, 525), 336)}</div>
+<div class="card" style="left:430px;top:652px">{shot("voicebridge-call", (1242, 553, 1808, 739), 336)}</div>
+{node(0, 540, "1", "Answers day and night", True)}
+{node(0, 612, "2", "Books a free time", True)}
 """,
     PRODUCT_CSS,
 )

@@ -25,8 +25,8 @@ from project_sync_google import Google
 from project_sync_settings import Settings, SyncError, read_json, unique_object
 
 
-# Raise it when prepare_pdf changes, so PDFs with reviewed replacements are made again. 2: addresses inside links.
-PREPARATION = 2
+# Raise it when prepare_pdf changes, so PDFs with reviewed replacements are made again. 3: a link without target goes.
+PREPARATION = 3
 
 
 def digest(data: bytes) -> str:
@@ -116,6 +116,13 @@ def validate_pdf(data: bytes, forbidden: Iterable[str] = ()) -> dict[str, Any]:
         return {"pages": len(pdf), "bytes": len(data), "sha256": digest(data)}
 
 
+def replacements(entry: dict[str, Any]) -> list[tuple[re.Pattern[str], str]]:
+    """The project's own replacements: a list of patterns with one label, or a table of pattern and label."""
+    rules = entry["public_redactions"]
+    table = rules if isinstance(rules, dict) else {pattern: entry["public_redaction_label"] for pattern in rules}
+    return [(re.compile(pattern), label) for pattern, label in table.items()]
+
+
 def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
     """Apply explicitly reviewed project redactions before public validation."""
     if not entry.get("public_redactions"):
@@ -124,7 +131,13 @@ def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
 
     if not data.startswith(b"%PDF-"):
         raise SyncError("Export is not a PDF; previous files preserved.")
-    patterns = [re.compile(pattern) for pattern in entry["public_redactions"]]
+    rules = replacements(entry)
+
+    def cleaned(target: str) -> str:
+        for pattern, label in rules:
+            target = pattern.sub(lambda _, words=label: words, target)
+        return target
+
     with fitz.open(stream=data, filetype="pdf") as pdf:
         if pdf.needs_pass or pdf.is_repaired or len(pdf) == 0:
             raise SyncError("PDF is encrypted, damaged or empty; previous files preserved.")
@@ -140,7 +153,7 @@ def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
                     boxes = [char["bbox"] for char in characters for _ in char["c"]]
                     # Where the replaced text began, and its size: the label takes both over.
                     starts = [(char["origin"], span["size"]) for span in line["spans"] for char in span["chars"] for _ in char["c"]]
-                    for pattern in patterns:
+                    for pattern, label in rules:
                         for match in pattern.finditer(text):
                             if match.start() == match.end():
                                 raise SyncError("Reviewed PDF redactions must match non-empty text.")
@@ -148,16 +161,19 @@ def prepare_pdf(data: bytes, entry: dict[str, Any]) -> bytes:
                             for box in boxes[match.start() + 1:match.end()]:
                                 rectangle |= fitz.Rect(box)
                             page.add_redact_annot(rectangle, fill=False)
-                            labels.append(starts[match.start()])
+                            labels.append((*starts[match.start()], label))
                             changed = True
             page.apply_redactions(images=0, graphics=0)
-            for origin, size in labels:
-                page.insert_text(origin, entry["public_redaction_label"], fontname="helv", fontsize=size)
+            for origin, size, label in labels:
+                if label:
+                    page.insert_text(origin, label, fontname="helv", fontsize=size)
+            for link in page.get_links():
+                if link.get("uri") and not cleaned(link["uri"]):
+                    page.delete_link(link)  # nothing is left to open
+                    changed = True
         # Google keeps link objects in the file even when the visible text behind them is gone.
         for xref, key, value in list(link_targets(pdf)):
-            target = value
-            for pattern in patterns:
-                target = pattern.sub(lambda _: entry["public_redaction_label"], target)
+            target = cleaned(value)
             if target != value:
                 pdf.xref_set_key(xref, key, fitz.get_pdf_str(target))
                 changed = True
@@ -316,7 +332,7 @@ def fingerprint(settings: Settings, entry: dict[str, Any]) -> dict[str, Any]:
     dossier = settings.path(entry["dossier"]) if entry.get("dossier") else None
     bundle = settings.path(entry["bundle"]) if entry.get("bundle") else None
     curated = settings.path(entry["curated_pdf"]) if entry.get("curated_pdf") else None
-    policy = {"redactions": digest(json_bytes([entry["public_redactions"], entry["public_redaction_label"], PREPARATION]))} if entry.get("public_redactions") else {}
+    policy = {"redactions": digest(json_bytes([entry["public_redactions"], entry.get("public_redaction_label"), PREPARATION]))} if entry.get("public_redactions") else {}
     return {"doc_id": entry["doc_id"], "source": entry["source"], **policy,
             "dossier": file_digest(dossier), "bundle": file_digest(bundle),
             "curated_pdf": file_digest(curated), "pdf": entry["pdf"]}
