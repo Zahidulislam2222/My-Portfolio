@@ -1076,7 +1076,9 @@ export function ContactSection({ base = "" }: { base?: string }) {
             {/* The prerendered year can trail the visitor's clock across New Year. */}
             <span suppressHydrationWarning>© {new Date().getFullYear()}</span>
           </a>
-          <span>{config.labels.footerNote}</span>
+          <p className="studio-footer-note">
+            <span>{config.labels.footerNote}</span> {config.labels.visitNote}
+          </p>
           <a href="#top">
             {config.labels.backTop}
             <ArrowUp size={15} />

@@ -1863,7 +1863,16 @@
   .studio-email-row > a {
     font-size: 15px;
   }
-  .studio-footer-bottom > span {
+  /* On small screens only the sentence about counting visits stays, on a line of its own. */
+  .studio-footer-bottom {
+    flex-wrap: wrap;
+  }
+  .studio-footer-note {
+    order: 1;
+    flex-basis: 100%;
+    font-size: 11px;
+  }
+  .studio-footer-note > span {
     display: none;
   }
 }
