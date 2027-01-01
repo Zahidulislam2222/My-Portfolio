@@ -30,6 +30,8 @@
   height: var(--card-body-height);
   object-fit: cover;
   object-position: top;
+  /* The picture goes on below the edge: it fades out instead of cutting a line of small words in half. */
+  mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
 }
 .showcase-image-fallback { height: var(--card-body-height); display: grid; place-content: center; justify-items: center; gap: 20px; padding: 30px; color: #b7cbbb; font-size: 13px; text-align: center; }
 .showcase-card-face .showcase-surface { border-color: rgba(var(--card-accent), .36); }

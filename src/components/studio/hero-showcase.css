@@ -452,3 +452,8 @@
     content: none;
   }
 }
+/* A phone held sideways: the headline starts at the top, otherwise the first screen shows nothing of it. */
+@media (min-width: 801px) and (max-height: 500px) {
+  .showcase-hero { padding-top: 20px; }
+  .showcase-layout { align-items: start; padding-top: 20px; }
+}
