@@ -164,7 +164,7 @@ describe("engineering studio content contract", () => {
       ["fleetwright", "fleetwright"], ["vericommerce-ai", "vericommerce"], ["praxisforge-ai", "praxisforge"],
       ["synqharbor-ai", "synqharbor"], ["adrevora-ai", "adrevora"], ["vitalprobe", "vitalprobe"],
     ]) expect(projectResources(id).liveUrl, id).toBe(`https://${host}.zahidul-islam.com/`);
-    // Kindred Grove is behind a Shopify password; the dental site still has to be published with its corrected text.
+    // Kindred Grove is behind a Shopify password; the dental site gets its link back together with its own name.
     for (const id of ["kindred-grove", "everyday-dental-surgery"]) expect(projectResources(id).liveUrl, id).toBeUndefined();
     // Private repositories and client systems have no link.
     for (const id of ["adrevora-ai", "self-hosted-email-infrastructure", "agentic-environment"]) expect(projectResources(id).links, id).toEqual([]);

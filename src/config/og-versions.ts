@@ -7,7 +7,7 @@ export const ogVersions: Record<string, string> = {
   "client-call-recorder": "904dc413",
   "email-finder": "8052f75a",
   "equipcert": "2542bded",
-  "everyday-dental-surgery": "92ff1e0f",
+  "everyday-dental-surgery": "4a29d9b8",
   "fleetwright": "941181ea",
   "founder": "a9e04fb9",
   "ftm-law-firm-booking": "92c0613f",
