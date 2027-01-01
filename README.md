@@ -11,7 +11,8 @@ its limits.
   without JavaScript, by search engines and by AI crawlers. React then takes over in the browser.
 - **One owner for every text.** Components hold no copy; everything comes from `src/config/`, checked by
   [zod](https://zod.dev) schemas at build and test time.
-- **No form, no tracking, no cookies.** The site links to email, WhatsApp and the request form of the studio.
+- **No form and no cookies.** The site links to email, WhatsApp and the request form of the studio. The host counts
+  page views without cookies (Vercel Web Analytics).
 - **Self-hosted fonts and pictures**, with smaller versions for phones.
 
 | Path | What it holds |

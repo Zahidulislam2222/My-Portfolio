@@ -1268,7 +1268,7 @@ export const studioConfig = {
     copy: "Copy email",
     copied: "Email copied",
     copyFailed: "Couldn’t copy. Select the email in the Email card.",
-    footerNote: "Designed, written and built by Zahidul Islam.",
+    footerNote: "Designed, written and built by Zahidul Islam. Visits are counted without cookies.",
     backTop: "Back to top",
     illustration: "WORKFLOW ILLUSTRATION",
     spotlightLabel: "SPOTLIGHT",

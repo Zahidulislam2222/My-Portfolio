@@ -15,6 +15,8 @@ export const seo = {
   siteName: "Zahidul Islam",
   locale: "en_US",
   defaultImage: previewImage("founder"),
+  // Vercel Web Analytics. The host serves this path itself, because the counter is switched on for the project.
+  visitCounter: "/_vercel/insights/script.js",
   defaultImageAlt: "Zahidul Islam, founder of MehZ Solution: I design, build and sell software",
   titleSuffix: " | Zahidul Islam",
   home: {
