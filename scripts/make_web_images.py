@@ -1,7 +1,8 @@
 """Generate the derived web images for every project cover in src/config/studio.config.ts.
 
-- public/og/<project-id>.jpg      1200x630 social preview (JPEG works on every preview crawler);
-                                  covers drawn by scripts/client-covers/build.py get theirs there, uncut
+- public/og/<project-id>.jpg      1200x630 social preview (JPEG works on every preview crawler): the whole
+                                  screenshot in a frame, because its logo stands at the very top;
+                                  covers drawn by scripts/client-covers/build.py get theirs there
 - public/studio/<cover>-720.webp  720px-wide card image for phones and small grids
 - public/studio/<cover>-stage.webp  the screens of a home-page cover without its title column, for phones
 - src/config/og-versions.ts     a version of each preview, so that a new picture gets a new address
@@ -16,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "config" / "studio.config.ts"
@@ -28,7 +29,9 @@ OG_SIZE = (1200, 630)
 CARD_WIDTH = 720
 STAGE = (585, 80, 1375, 880)  # the picture part of a 1440x960 cover from scripts/client-covers/build.py
 STAGE_WIDTH = 640
-BACKGROUND = (9, 12, 11)  # --s-bg, used when a cover has transparency
+BACKGROUND = (9, 12, 11)  # --s-bg, behind a framed screenshot and where a cover has transparency
+FRAME_SPACE, FRAME_RADIUS, FRAME_GLOW = 28, 14, 22
+FRAME_LINE, FRAME_LIGHT = (84, 110, 95), (38, 74, 56)
 # Drawn covers carry the same visible tag on social previews as on the site.
 TAGS = {"illustration": "ILLUSTRATION", "reference": "REFERENCE"}
 
@@ -57,17 +60,17 @@ def tag(image, text):
 
 
 def save(image, target, fmt, **options):
-    """Encode in memory, then write; Windows scanners briefly lock fresh files on this drive."""
+    """Encode in memory, then write; Windows scanners lock fresh files on this drive, sometimes for seconds."""
     buffer = io.BytesIO()
     image.save(buffer, fmt, **options)
-    for attempt in range(5):
+    for pause in (0.5, 1, 2, 4, 8, 0):
         try:
             target.write_bytes(buffer.getvalue())
             return
         except OSError:
-            if attempt == 4:
+            if not pause:
                 raise
-            time.sleep(0.5)
+            time.sleep(pause)
 
 
 def flatten(image):
@@ -79,20 +82,25 @@ def flatten(image):
     return image.convert("RGB")
 
 
+def framed(picture):
+    """The whole picture on the site's background, with round corners, a thin line and a soft light behind it."""
+    room = (OG_SIZE[0] - 2 * FRAME_SPACE, OG_SIZE[1] - 2 * FRAME_SPACE)
+    scale = min(room[0] / picture.width, room[1] / picture.height)
+    picture = picture.resize((round(picture.width * scale), round(picture.height * scale)), Image.LANCZOS)
+    left, top = (OG_SIZE[0] - picture.width) // 2, (OG_SIZE[1] - picture.height) // 2
+    right, bottom = left + picture.width, top + picture.height
+    canvas = Image.new("RGB", OG_SIZE, BACKGROUND)
+    ImageDraw.Draw(canvas).rounded_rectangle((left - 6, top - 6, right + 6, bottom + 6), FRAME_RADIUS + 6, fill=FRAME_LIGHT)
+    canvas = canvas.filter(ImageFilter.GaussianBlur(FRAME_GLOW))
+    ImageDraw.Draw(canvas).rounded_rectangle((left - 1, top - 1, right, bottom), FRAME_RADIUS + 1, fill=FRAME_LINE)
+    corners = Image.new("L", (picture.width * 4, picture.height * 4), 0)
+    ImageDraw.Draw(corners).rounded_rectangle((0, 0, corners.width - 1, corners.height - 1), FRAME_RADIUS * 4, fill=255)
+    canvas.paste(picture, (left, top), corners.resize(picture.size, Image.LANCZOS))
+    return canvas
+
+
 def og_image(source, target, kind):
-    image = flatten(Image.open(source))
-    ratio = OG_SIZE[0] / OG_SIZE[1]
-    width, height = image.size
-    if width / height > ratio:
-        crop_w = round(height * ratio)
-        left = (width - crop_w) // 2
-        box = (left, 0, left + crop_w, height)
-    else:
-        crop_h = round(width / ratio)
-        # Screenshots carry their headline near the top; keep it in frame.
-        top = min((height - crop_h) // 4, height - crop_h)
-        box = (0, top, width, top + crop_h)
-    image = image.crop(box).resize(OG_SIZE, Image.LANCZOS)
+    image = framed(flatten(Image.open(source)))
     if kind in TAGS:
         image = tag(image, TAGS[kind])
     save(image, target, "JPEG", quality=84, optimize=True, progressive=True)

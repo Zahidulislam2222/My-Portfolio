@@ -160,7 +160,7 @@ const projectKind = (project: StudioProject) =>
 export function ImageKindLabel({ project }: { project: StudioProject }) {
   const labels: Partial<Record<StudioProject["imageKind"], string>> = config.labels.imageLabels;
   const label = project.image && labels[project.imageKind];
-  return label ? <span className="studio-image-kind-label">{label}</span> : null;
+  return label ? <span className="studio-image-kind-label" data-kind={project.imageKind}>{label}</span> : null;
 }
 
 // 720px variants come from scripts/make_web_images.py; originals stay the large source.

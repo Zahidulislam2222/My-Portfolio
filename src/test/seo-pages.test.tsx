@@ -12,6 +12,14 @@ import { homeMeta, prerenderPages, projectMeta, seo } from "@/config/seo.config"
 
 const publicFile = (url: string) => path.join(process.cwd(), "public", url.replace(/^\//, "").replace(/\?.*$/, ""));
 
+// Width and height stand in the frame header of a JPEG (markers C0 to C2).
+const jpegSize = (file: string) => {
+  const bytes = readFileSync(file);
+  for (let at = 2; bytes[at] === 0xff; at += 2 + bytes.readUInt16BE(at + 2))
+    if (bytes[at + 1] >= 0xc0 && bytes[at + 1] <= 0xc2) return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+  return [];
+};
+
 beforeAll(() => {
   class NoopObserver {
     observe() {}
@@ -77,6 +85,12 @@ describe("crawlable pages", () => {
       const picture = createHash("sha256").update(readFileSync(publicFile(page.image))).digest("hex");
       expect(page.image.split("?v=")[1], `${page.path}: run python scripts/make_web_images.py`).toBe(picture.slice(0, 8));
     }
+  });
+
+  it("shows every project page with its own preview picture, in the size that link previews expect", () => {
+    for (const project of studioProjects.filter((item) => item.image))
+      expect(projectMeta(project).image.split("?")[0]).toBe(`/og/${project.id}.jpg`);
+    for (const page of pages) expect(jpegSize(publicFile(page.image)), page.path).toEqual([1200, 630]);
   });
 
   it("ties the home page to one person across profiles", () => {

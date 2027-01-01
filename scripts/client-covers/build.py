@@ -1088,7 +1088,8 @@ def main(args):
         sys.exit(f"no such cover: {', '.join(unknown)}")
     projects = {Path(image).stem: (project_id, kind) for project_id, image, kind in web.project_images()}
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        # The graphics card draws tiny differences on each run; without it the same cover gives the same file.
+        browser = p.chromium.launch(channel="chrome", args=["--disable-gpu"])
         pg = browser.new_page(viewport={"width": 1440, "height": 960}, device_scale_factor=1)
         wide = browser.new_page(viewport=PREVIEW, device_scale_factor=2)
         for name, html in COVERS.items():
@@ -1101,7 +1102,7 @@ def main(args):
                 pg.evaluate("document.fonts.ready")
                 png = OUT / f"{name}.png"
                 pg.screenshot(path=str(png))
-                Image.open(png).convert("RGB").save(PUBLIC / f"{name}.webp", "WEBP", quality=88, method=6)
+                web.save(Image.open(png).convert("RGB"), PUBLIC / f"{name}.webp", "WEBP", quality=88, method=6)
             preview(wide, name, *projects[name])
             print("rendered", name)
         browser.close()
