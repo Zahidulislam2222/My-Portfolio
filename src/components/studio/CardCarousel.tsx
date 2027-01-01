@@ -65,8 +65,8 @@ export default function CardCarousel({ active, selectionVersion = 0, paused, red
                 <div className="showcase-image-fallback"><Layers3 /><p>{hero.fallback}</p></div>
               ) : (
                 <picture>
-                  {/* A phone shows the screens of the cover without its title column (scripts/make_web_images.py). */}
-                  <source media="(max-width: 480px)" srcSet={mode.image.replace(/\.webp$/, "-stage.webp")} />
+                  {/* A narrow card (phone, tablet with two columns) shows the screens of the cover without its title column (scripts/make_web_images.py). */}
+                  <source media="(max-width: 480px), (min-width: 801px) and (max-width: 1000px)" srcSet={mode.image.replace(/\.webp$/, "-stage.webp")} />
                   <img src={mode.image} srcSet={`${mode.image.replace(/\.webp$/, "-720.webp")} 720w, ${mode.image} 1440w`} sizes="(max-width: 640px) calc(100vw - 40px), 640px" width="1440" height="1000" alt={mode.caption} onError={() => setFailed((current) => ({ ...current, [mode.id]: true }))} />
                 </picture>
               ) : <IntelligenceScene nodes={mode.nodes} caption={mode.caption} />}

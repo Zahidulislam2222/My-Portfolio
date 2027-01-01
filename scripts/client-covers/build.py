@@ -5,6 +5,8 @@ Usage: python -B scripts/client-covers/build.py [--previews] [cover-name ...]
 Every label and number must match project-evidence.config.ts. Client work is drawn with sample
 data, never with a client's own; own products and builds use real screenshots from shots/.
 """
+import base64
+import re
 import shutil
 import sys
 import tempfile
@@ -21,7 +23,17 @@ PUBLIC = HERE.parent.parent / "public" / "studio"
 SHOTS = HERE / "shots"
 OUT = Path(tempfile.mkdtemp(prefix="client-covers-"))
 BASE = (HERE / "base.css").read_text(encoding="utf-8")
-FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">'
+
+
+def site_fonts():
+    """The fonts of the site itself (src/index.css), written into the page: drawing needs no network and
+    cannot fall back to another font without being noticed."""
+    faces = re.findall(r"@font-face \{.*?\}", (HERE.parent.parent / "src" / "index.css").read_text(encoding="utf-8"), re.DOTALL)
+    inline = lambda match: base64.b64encode((web.PUBLIC / match[1]).read_bytes()).decode()  # noqa: E731
+    return re.sub(r'url\("/(fonts/[^"]+)"\)', lambda match: f'url("data:font/woff2;base64,{inline(match)}")', "".join(faces))
+
+
+FONTS = f"<style>{site_fonts()}</style>"
 
 
 def page(accent, glow, eyebrow, title, lede, chips, stage, extra_css=""):
@@ -1066,12 +1078,20 @@ FIT = """(top) => {
 }"""
 
 
-def preview(tab, name, project_id, kind):
-    file = OUT / f"{name}-preview.html"
-    file.write_text(COVERS[name].replace("</head>", PREVIEW_CSS, 1), encoding="utf-8")
+def open_page(tab, name, html):
+    """Open a drawing and stop when a picture or a font in it did not load."""
+    file = OUT / f"{name}.html"
+    file.write_text(html, encoding="utf-8")
     tab.goto(file.as_uri())
     tab.wait_for_load_state("networkidle")
-    tab.evaluate("document.fonts.ready")
+    if not tab.evaluate("""async () => { await document.fonts.ready; const fonts = [...document.fonts];
+        return ['600 16px Inter', '400 16px "JetBrains Mono"'].every((font) => document.fonts.check(font)) && fonts.some((font) => font.status === 'loaded')
+          && fonts.every((font) => font.status !== 'error') && [...document.images].every((image) => image.complete && image.naturalWidth); }"""):
+        sys.exit(f"{name}: a font or a picture did not load")
+
+
+def preview(tab, name, project_id, kind):
+    open_page(tab, f"{name}-preview", COVERS[name].replace("</head>", PREVIEW_CSS, 1))
     if not tab.evaluate(FIT, 62 if kind in web.TAGS else 40):
         sys.exit(f"{name}: the link preview does not fit")
     png = OUT / f"{name}-preview.png"
@@ -1096,10 +1116,7 @@ def main(args):
             if only and name not in only:
                 continue
             if "--previews" not in args:
-                (OUT / f"{name}.html").write_text(html, encoding="utf-8")
-                pg.goto((OUT / f"{name}.html").as_uri())
-                pg.wait_for_load_state("networkidle")
-                pg.evaluate("document.fonts.ready")
+                open_page(pg, name, html)
                 png = OUT / f"{name}.png"
                 pg.screenshot(path=str(png))
                 web.save(Image.open(png).convert("RGB"), PUBLIC / f"{name}.webp", "WEBP", quality=88, method=6)

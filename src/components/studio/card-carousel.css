@@ -40,7 +40,8 @@
   .showcase-stage.showcase-card-stage { padding-inline: 6px; }
 }
 @media (max-width: 480px) {
-  .showcase-stage.showcase-card-stage { --card-body-height: 280px; }
+  /* On the smallest phones the height follows the width, so that the sides of the picture are not cut. */
+  .showcase-stage.showcase-card-stage { --card-body-height: min(280px, 100vw - 50px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .showcase-card-rotor { will-change: auto; }
